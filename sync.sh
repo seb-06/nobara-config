@@ -114,6 +114,37 @@ collect() {
     [ "$failed" -eq 0 ]
 }
 
+# --- prune orphans ---------------------------------------------------------
+# Anything in the repo that no manifest entry covers. Without this, dropping an
+# entry from the manifest leaves the old copy sitting in the tree forever --
+# which matters most when the entry was dropped *because* it was sensitive.
+# Enforces the invariant: repo contents == manifest.
+prune_orphans() {
+    local f relpath p covered removed=0
+    local -a prefixes=()
+    while read -r area rel; do prefixes+=("$area/$rel"); done < <(read_manifest)
+    [ "${#prefixes[@]}" -gt 0 ] || return 0
+    [ "$DRY_RUN" = 1 ] && { act "remove repo files not covered by the manifest"; return 0; }
+
+    while IFS= read -r -d '' f; do
+        relpath=${f#"$REPO"/}
+        covered=0
+        for p in "${prefixes[@]}"; do
+            if [ "$relpath" = "$p" ] || [ "${relpath#"$p"/}" != "$relpath" ]; then
+                covered=1; break
+            fi
+        done
+        [ "$covered" = 1 ] && continue
+        warn "orphan removed (not in manifest): $relpath"
+        rm -f "$f"
+        removed=$((removed + 1))
+    done < <(find "$REPO/home" "$REPO/etc" \( -type f -o -type l \) -print0 2>/dev/null)
+
+    find "$REPO/home" "$REPO/etc" -mindepth 1 -type d -empty -delete 2>/dev/null
+    [ "$removed" -gt 0 ] && say "pruned $removed orphan(s)"
+    return 0
+}
+
 # --- prune build artifacts -------------------------------------------------
 # A manifest entry like .local/bin sweeps up installed binaries alongside the
 # scripts you actually want. Git never forgets a blob, so a stray 14 MB
@@ -226,11 +257,11 @@ restore() {
 
 main() {
     case "${1:-}" in
-        --dry-run) DRY_RUN=1; say "DRY RUN -- nothing will be written"; collect; prune_artifacts; packages ;;
-        --sudo)    USE_SUDO=1; collect; prune_artifacts; packages; scan_secrets ;;
+        --dry-run) DRY_RUN=1; say "DRY RUN -- nothing will be written"; collect; prune_orphans; prune_artifacts; packages ;;
+        --sudo)    USE_SUDO=1; collect; prune_orphans; prune_artifacts; packages; scan_secrets ;;
         --check)   scan_secrets ;;
         --restore) restore ;;
-        "")        collect; prune_artifacts; packages; scan_secrets ;;
+        "")        collect; prune_orphans; prune_artifacts; packages; scan_secrets ;;
         *)         echo "usage: sync.sh [--dry-run|--sudo|--check|--restore]" >&2; exit 2 ;;
     esac
 }
