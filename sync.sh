@@ -36,10 +36,26 @@ EXCLUDES=(
     --exclude 'credentials/'
     --exclude 'sunshine_state.json'   # paired-client certificates
     --exclude 'plugins/'              # DMS plugins are their own git clones
+    # Key material. Note '*_key' as well as '*.key': OpenSSH host keys are
+    # named ssh_host_ed25519_key with no dot, so an extension-only pattern
+    # misses them entirely. Same for id_rsa and friends.
     --exclude '*.pem'
     --exclude '*.key'
+    --exclude '*_key'
+    --exclude 'id_rsa*'
+    --exclude 'id_dsa*'
+    --exclude 'id_ecdsa*'
+    --exclude 'id_ed25519*'
     --exclude '*.p12'
     --exclude '*.pfx'
+    --exclude '*.jks'
+    --exclude '*.keystore'
+    --exclude '*.kdbx'
+    --exclude '*.ovpn'
+    --exclude '*.nmconnection'        # NetworkManager profiles carry psk=
+    --exclude '.netrc'
+    --exclude 'shadow'
+    --exclude 'gshadow'
     --exclude 'hosts.yml'             # gh OAuth token
     --exclude '*token*'
     --exclude '*secret*'
@@ -49,6 +65,46 @@ EXCLUDES=(
     --exclude '*.socket'
     --exclude '*.lock'
 )
+
+# Paths sync.sh refuses to copy EVEN IF manifest.conf names them. The manifest
+# is a file you will edit casually a year from now; this list is what stops a
+# casual edit becoming a public leak. Credential stores only -- things like
+# nftables rules or sudoers.d are judgement calls about disclosure, not
+# secrets, so they are deliberately not here.
+DENY_PATHS=(
+    /etc/ssh
+    /etc/wpa_supplicant
+    /etc/NetworkManager/system-connections
+    /etc/openvpn
+    /etc/wireguard
+    /etc/nordvpn
+    /etc/pki/tls/private
+    /etc/shadow
+    /etc/gshadow
+    "$HOME_ROOT/.ssh"
+    "$HOME_ROOT/.gnupg"
+    "$HOME_ROOT/.aws"
+    "$HOME_ROOT/.kube"
+    "$HOME_ROOT/.docker"
+    "$HOME_ROOT/.netrc"
+    "$HOME_ROOT/.config/gh"
+    "$HOME_ROOT/.config/1Password"
+    "$HOME_ROOT/.config/nordvpn"
+    "$HOME_ROOT/.config/sunshine/credentials"
+)
+
+# True if target IS a denied path, or lives under one. Deliberately NOT true
+# when target merely *contains* a denied path: .config/sunshine is a legitimate
+# manifest entry that happens to contain the denied credentials/ subdirectory.
+# That case is handled after the copy, by enforce_denylist.
+is_denied() {
+    local target=$1 p
+    for p in "${DENY_PATHS[@]}"; do
+        [ "$target" = "$p" ] && return 0
+        [ "${target#"$p"/}" != "$target" ] && return 0
+    done
+    return 1
+}
 
 area_root() {
     case "$1" in
@@ -73,6 +129,12 @@ collect() {
     while read -r area rel; do
         src=$(area_root "$area")/$rel || { err "unknown area: $area"; continue; }
         dstdir="$REPO/$area/$(dirname "$rel")"
+
+        if is_denied "$src"; then
+            err "DENY-LIST: refusing manifest entry '$area $rel' ($src holds credentials)"
+            skipped=$((skipped + 1))
+            continue
+        fi
 
         if [ ! -e "$src" ]; then
             warn "not present, skipped: $src"
@@ -112,6 +174,31 @@ collect() {
 
     say "$n path(s) collected, $skipped skipped, $failed failed"
     [ "$failed" -eq 0 ]
+}
+
+# --- enforce the deny-list on the repo -------------------------------------
+# Post-copy backstop. Catches denied material that arrived because a manifest
+# entry was a *parent* of a denied path (e.g. tracking all of /etc would drag
+# in /etc/ssh), which the pre-copy check deliberately allows through.
+enforce_denylist() {
+    local f relpath live area rest removed=0
+    [ "$DRY_RUN" = 1 ] && { act "enforce deny-list over repo contents"; return 0; }
+    while IFS= read -r -d '' f; do
+        relpath=${f#"$REPO"/}
+        area=${relpath%%/*}
+        rest=${relpath#*/}
+        live=$(area_root "$area" 2>/dev/null)/$rest || continue
+        if is_denied "$live"; then
+            err "DENY-LIST: removed $relpath (maps to $live)"
+            rm -f "$f"
+            removed=$((removed + 1))
+        fi
+    done < <(find "$REPO/home" "$REPO/etc" \( -type f -o -type l \) -print0 2>/dev/null)
+    find "$REPO/home" "$REPO/etc" -mindepth 1 -type d -empty -delete 2>/dev/null
+    if [ "$removed" -gt 0 ]; then
+        warn "deny-list removed $removed file(s) -- tighten manifest.conf so this does not recur"
+    fi
+    return 0
 }
 
 # --- prune orphans ---------------------------------------------------------
@@ -196,30 +283,58 @@ packages() {
 # --- secret scan: reads the repo only --------------------------------------
 scan_secrets() {
     local hits=0 pat desc entry
+    # Delimiter is @@, not |, because several patterns contain | themselves.
+    # With a | delimiter, ${entry%%|*} truncated "(^|[^#[:alnum:]_])..." to
+    # "(^" -- an invalid regex whose error went to /dev/null, leaving the check
+    # silently dead. A scanner that fails quietly is worse than no scanner.
     local -a checks=(
-        'gh[pousr]_[A-Za-z0-9]{20,}|GitHub token'
-        'github_pat_[A-Za-z0-9_]{20,}|GitHub fine-grained PAT'
-        'BEGIN [A-Z ]*PRIVATE KEY|private key block'
-        'AKIA[0-9A-Z]{16}|AWS access key'
-        'xox[baprs]-[A-Za-z0-9-]{10,}|Slack token'
-        'sk-[A-Za-z0-9]{32,}|API secret key'
-        'Authorization:\s*(Bearer|Basic)\s+[A-Za-z0-9._-]{16,}|auth header'
+        'gh[pousr]_[A-Za-z0-9]{20,}@@GitHub token'
+        'github_pat_[A-Za-z0-9_]{20,}@@GitHub fine-grained PAT'
+        'BEGIN [A-Z ]*PRIVATE KEY@@private key block'
+        'AKIA[0-9A-Z]{16}@@AWS access key'
+        'xox[baprs]-[A-Za-z0-9-]{10,}@@Slack token'
+        'sk-[A-Za-z0-9]{32,}@@API secret key'
+        'Authorization:[[:space:]]*(Bearer|Basic)[[:space:]]+[A-Za-z0-9._-]{16,}@@auth header'
+        # Wi-Fi / network credentials. wpa_supplicant and NetworkManager both
+        # store the pre-shared key in cleartext; GitHub secret scanning has no
+        # pattern for these, so they are ours to catch.
+        'psk[[:space:]]*=[[:space:]]*[^[:space:]#]{8,}@@Wi-Fi PSK'
+        'wep_key[0-9][[:space:]]*=[[:space:]]*[^[:space:]#]+@@WEP key'
+        '(^|[^#[:alnum:]_])(password|passwd|pwd|passphrase)[[:space:]]*[=:][[:space:]]*[^[:space:]#]{4,}@@password assignment'
+        'BEGIN OPENSSH PRIVATE KEY@@OpenSSH private key'
+        'ssh-rsa AAAA[0-9A-Za-z+/]{100,}@@embedded SSH key material'
     )
+    # sync.sh is excluded from the content grep: it necessarily contains the
+    # very signatures being searched for, and would match itself. It is
+    # hand-maintained and reviewed, unlike the collected config it scans.
     say "scanning repo contents for secrets"
     for entry in "${checks[@]}"; do
-        pat=${entry%%|*}; desc=${entry##*|}
-        if grep -rEIl --exclude-dir=.git "$pat" "$REPO" 2>/dev/null | grep -q .; then
+        pat=${entry%%@@*}; desc=${entry##*@@}
+        # Fail loudly if a pattern is not a valid regex, rather than silently
+        # skipping the check.
+        if ! printf '' | grep -qE "$pat" 2>/dev/null; then
+            case $? in
+                2) err "BROKEN PATTERN, check disabled: $desc"; hits=$((hits + 1)); continue ;;
+            esac
+        fi
+        if grep -rEIl --exclude-dir=.git --exclude=sync.sh "$pat" "$REPO" 2>/dev/null | grep -q .; then
             err "possible $desc:"
-            grep -rEIn --exclude-dir=.git "$pat" "$REPO" 2>/dev/null | head -5 | sed 's/^/      /'
+            grep -rEIn --exclude-dir=.git --exclude=sync.sh "$pat" "$REPO" 2>/dev/null | head -5 | sed 's/^/      /'
             hits=$((hits + 1))
         fi
     done
 
     if find "$REPO" -path "$REPO/.git" -prune -o \
-         \( -name '*.pem' -o -name '*.key' -o -name 'hosts.yml' \) -print 2>/dev/null | grep -q .; then
+         \( -name '*.pem' -o -name '*.key' -o -name '*_key' -o -name 'id_rsa*' \
+            -o -name 'id_ed25519*' -o -name 'id_ecdsa*' -o -name '*.p12' \
+            -o -name '*.kdbx' -o -name '*.ovpn' -o -name '*.nmconnection' \
+            -o -name '.netrc' -o -name 'hosts.yml' \) -print 2>/dev/null | grep -q .; then
         err "key/credential files present in repo:"
         find "$REPO" -path "$REPO/.git" -prune -o \
-             \( -name '*.pem' -o -name '*.key' -o -name 'hosts.yml' \) -print | sed 's/^/      /'
+             \( -name '*.pem' -o -name '*.key' -o -name '*_key' -o -name 'id_rsa*' \
+            -o -name 'id_ed25519*' -o -name 'id_ecdsa*' -o -name '*.p12' \
+            -o -name '*.kdbx' -o -name '*.ovpn' -o -name '*.nmconnection' \
+            -o -name '.netrc' -o -name 'hosts.yml' \) -print | sed 's/^/      /'
         hits=$((hits + 1))
     fi
 
@@ -257,11 +372,13 @@ restore() {
 
 main() {
     case "${1:-}" in
-        --dry-run) DRY_RUN=1; say "DRY RUN -- nothing will be written"; collect; prune_orphans; prune_artifacts; packages ;;
-        --sudo)    USE_SUDO=1; collect; prune_orphans; prune_artifacts; packages; scan_secrets ;;
-        --check)   scan_secrets ;;
+        --dry-run) DRY_RUN=1; say "DRY RUN -- nothing will be written"
+                   collect; enforce_denylist; prune_orphans; prune_artifacts; packages ;;
+        --sudo)    USE_SUDO=1
+                   collect; enforce_denylist; prune_orphans; prune_artifacts; packages; scan_secrets ;;
+        --check)   enforce_denylist; scan_secrets ;;
         --restore) restore ;;
-        "")        collect; prune_orphans; prune_artifacts; packages; scan_secrets ;;
+        "")        collect; enforce_denylist; prune_orphans; prune_artifacts; packages; scan_secrets ;;
         *)         echo "usage: sync.sh [--dry-run|--sudo|--check|--restore]" >&2; exit 2 ;;
     esac
 }
