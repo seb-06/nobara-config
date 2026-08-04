@@ -1,0 +1,151 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+palette = "matugen"
+add_newline = true
+
+# Two-line minimal frame (aesthetic from config #2), populated with the
+# feature set from config #1. Everything before $fill sits on the left;
+# $cmd_duration and $status are pushed to the right edge.
+format = '''
+╭ $sudo$hostname$os$directory$git_branch$git_status$git_metrics$hg_branch$cmake$conda$fill$cmd_duration$status
+╰─$character'''
+
+# Minimal prompt inside Neovim's terminal (from config #2)
+[[custom]]
+when = "test -n '$NVIM_LISTEN_ADDRESS'"
+description = "nvim minimal prompt"
+format = '$hostname$directory$character'
+
+[hostname]
+ssh_only = true
+format = '[$ssh_symbol$hostname]($style) '
+style = 'bold accent'
+trim_at = '.companyname.com'
+disabled = false
+
+[os]
+format = '[$symbol ]($style)'
+style = 'accent'
+disabled = false
+
+[os.symbols]
+Arch = " "
+Debian = " "
+Fedora = " "
+FreeBSD = " "
+Linux = " "
+Macos = " "
+NixOS = "󱄅 "
+Nobara = " "
+Pop = " "
+Raspbian = " "
+Ubuntu = " "
+Unknown = " "
+
+[directory]
+style = "bold accent"
+format = "[$path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[directory.substitutions]
+"~" = " "
+".config" = " "
+"Applications" = " "
+"Desktop" = " "
+"Developer" = " "
+"Documents" = "󰧮 "
+"Downloads" = " "
+"Games" = "  "
+"GitHub" = " "
+"Library" = " "
+"Movies" = " "
+"Music" = " "
+"Pictures" = " "
+"Projects" = " "
+"Public" = "  "
+"Screenshots" = "󱣴 "
+"Software Development" = "  "
+"Videos" = " "
+"Thunderbird" = " "
+"Steam" = " "
+"Dropbox" = " "
+
+[git_branch]
+symbol = ""
+style = "bg:surface0"
+format = '[ $symbol $branch ]($style)'
+
+[status]
+symbol = '  '
+success_symbol = '  '
+not_executable_symbol = '  '
+not_found_symbol = '  '
+map_symbol = true
+disabled = false
+style = 'fg:text bg:surface0'
+format = '[$symbol]($style)'
+
+[git_status]
+style = "warning"
+ahead = '⇡${count}'
+diverged = '⇕⇡${ahead_count}⇣${behind_count}'
+behind = '⇣${count}'
+staged = '[++\($count\)](success)'
+format = '([$all_status$ahead_behind]($style) )'
+
+[git_metrics]
+disabled = false
+added_style = 'accent'
+deleted_style = 'error'
+format = '([+$added]($added_style)/[-$deleted]($deleted_style) )'
+
+[hg_branch]
+disabled = false
+symbol = ""
+style = "bg:surface0"
+format = '[on $symbol $branch ]($style)'
+
+[cmake]
+symbol = "CMake "
+style = 'accent'
+format = 'via [$symbol]($style) '
+
+[conda]
+style = 'accent'
+format = 'via [$symbol$environment]($style) '
+
+[cmd_duration]
+disabled = false
+min_time = 0
+show_milliseconds = true
+style = "muted"
+format = '[ $duration ]($style)'
+
+[sudo]
+disabled = false
+symbol = '  '
+style = 'accent'
+format = '[$symbol]($style)'
+
+[fill]
+symbol = "─"
+style = "muted"
+
+[character]
+success_symbol = '[  ](bold success)'
+error_symbol = '[  ](bold error)'
+
+# ─────────────────────────────────────────────────────────────
+# matugen-generated palette — these values are replaced on every
+# wallpaper change. Do NOT hand-edit; edit the template instead.
+# Uses Material color roles (matugen v4 syntax). Swap for dank16
+# keywords if you want a more saturated 16-color mapping.
+# ─────────────────────────────────────────────────────────────
+[palettes.matugen]
+accent  = "{{colors.primary.default.hex}}"
+git     = "{{colors.secondary.default.hex}}"
+warning = "{{colors.tertiary.default.hex}}"
+error   = "{{colors.error.default.hex}}"
+success = "{{colors.primary.default.hex}}"
+muted   = "{{colors.on_surface_variant.default.hex}}"

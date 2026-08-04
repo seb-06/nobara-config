@@ -1,0 +1,45 @@
+[Unit]
+Description=Hyprland session on tty7 for remote (Moonlight) access
+Documentation=man:Hyprland(1)
+After=systemd-user-sessions.service
+
+# Start this via the `remote-desktop` wrapper, not directly.
+#
+# The wrapper switches the console to VT7 first. Without that the session is
+# created on an inactive VT, logind never grants it DRM master, and Hyprland
+# aborts in CCompositor::initServer -- the exact SIGABRT in aquamarine/libseat
+# you get from running `Hyprland` in a plain shell.
+#
+# Nothing in this unit runs elevated: it is User=seb throughout. The VT switch
+# is the one privileged step and it lives in the wrapper, where it is visible.
+
+[Service]
+Type=simple
+User=seb
+WorkingDirectory=~
+
+# PAMName=login is what makes this work: pam_systemd registers a real logind
+# session on seat0 with VTNr taken from TTYPath, so libseat can acquire it.
+PAMName=login
+TTYPath=/dev/tty7
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+UtmpIdentifier=tty7
+UtmpMode=user
+
+Environment=XDG_SESSION_TYPE=wayland
+Environment=XDG_CURRENT_DESKTOP=Hyprland
+Environment=XDG_SESSION_DESKTOP=Hyprland
+
+# tty7 is deliberate: logind's NAutoVTs=6 means VTs 1-6 get a getty spawned on
+# them the moment they are activated, which would fight us for /dev/ttyN.
+# The plasmalogin greeter on tty1 just goes inactive while we hold VT7, exactly
+# as with a normal Ctrl+Alt+F<n> switch, and reactivates when we switch back.
+ExecStart=/usr/bin/Hyprland
+
+Restart=no
+TimeoutStopSec=20

@@ -1,0 +1,9 @@
+GRUB_DEFAULT='saved'
+GRUB_DISABLE_RECOVERY='true'
+GRUB_DISABLE_SUBMENU='true'
+GRUB_ENABLE_BLSCFG='true'
+GRUB_TERMINAL_OUTPUT='console'
+GRUB_TIMEOUT='5'
+GRUB_CMDLINE_LINUX_DEFAULT='quiet rd.luks.uuid=c84376e3-4eef-4610-9927-687af13ddfed splash resume=UUID=475be817-2d5e-42a5-a8b8-794af8f7b117'
+GRUB_DISTRIBUTOR='Nobara Linux'
+GRUB_CMDLINE_LINUX="rd.driver.blacklist=nouveau rd.driver.blacklist=nova-core"

@@ -1,0 +1,17 @@
+cc.arduino.IDE2
+com.github.libresprite.LibreSprite
+com.github.tchx84.Flatseal
+com.jgraph.drawio.desktop
+io.github.Foldex.AdwSteamGtk
+io.github.hkdb.Aerion
+io.github.kolunmi.Bazaar
+io.github.nate_xyz.Resonance
+io.gitlab.theevilskeleton.Upscaler
+it.mijorus.gearlever
+jp.nonbili.meron
+md.obsidian.Obsidian
+net.blockbench.Blockbench
+org.audacityteam.Audacity
+org.blender.Blender
+org.freecad.FreeCAD
+org.shotcut.Shotcut

@@ -1,0 +1,238 @@
+#!/usr/bin/env bash
+# Copy live config INTO this repo. Never modifies live config unless you
+# explicitly pass --restore.
+#
+#   ./sync.sh --dry-run   show exactly what would be copied; writes nothing
+#   ./sync.sh             collect live config -> repo, refresh package lists, scan for secrets
+#   ./sync.sh --sudo      same, but also read root-owned /etc paths (asks for sudo)
+#   ./sync.sh --check     scan the repo for secrets only; reads nothing else
+#   ./sync.sh --restore   repo -> live system. The ONLY mode that writes outside
+#                         this directory. Prompts before doing anything.
+#
+# Everything this script writes lives under this directory. Deleting the
+# directory undoes it completely. Nothing is symlinked into your home dir, so
+# your live config never depends on this repo existing (unlike GNU Stow or the
+# bare-repo dotfiles pattern, both of which replace your real files).
+set -uo pipefail
+
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+MANIFEST="$REPO/manifest.conf"
+HOME_ROOT=${HOME:-/home/seb}
+
+DRY_RUN=0
+USE_SUDO=0
+
+say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m ~ \033[0m%s\n' "$*"; }
+err()  { printf '\033[1;31m !!\033[0m %s\n' "$*" >&2; }
+act()  { if [ "$DRY_RUN" = 1 ]; then printf '   would %s\n' "$*"; else printf '   %s\n' "$*"; fi; }
+
+[ -f "$MANIFEST" ] || { err "manifest.conf not found next to sync.sh"; exit 1; }
+
+# Never copied, whatever the manifest says. First of three layers, with
+# .gitignore and the secret scan behind it.
+EXCLUDES=(
+    --exclude '.git/'
+    --exclude 'credentials/'
+    --exclude 'sunshine_state.json'   # paired-client certificates
+    --exclude 'plugins/'              # DMS plugins are their own git clones
+    --exclude '*.pem'
+    --exclude '*.key'
+    --exclude '*.p12'
+    --exclude '*.pfx'
+    --exclude 'hosts.yml'             # gh OAuth token
+    --exclude '*token*'
+    --exclude '*secret*'
+    --exclude '*.log'
+    --exclude 'Cache/'
+    --exclude 'cache/'
+    --exclude '*.socket'
+    --exclude '*.lock'
+)
+
+area_root() {
+    case "$1" in
+        home) printf '%s\n' "$HOME_ROOT" ;;
+        etc)  printf '/etc\n' ;;
+        *)    return 1 ;;
+    esac
+}
+
+read_manifest() { grep -vE '^\s*(#|$)' "$MANIFEST"; }
+
+# Can we read everything under this path as the current user?
+fully_readable() {
+    [ -r "$1" ] || return 1
+    [ -d "$1" ] || return 0
+    ! find "$1" ! -readable -print -quit 2>/dev/null | grep -q .
+}
+
+# --- collect: live -> repo -------------------------------------------------
+collect() {
+    local area rel src dstdir n=0 skipped=0 failed=0 rc
+    while read -r area rel; do
+        src=$(area_root "$area")/$rel || { err "unknown area: $area"; continue; }
+        dstdir="$REPO/$area/$(dirname "$rel")"
+
+        if [ ! -e "$src" ]; then
+            warn "not present, skipped: $src"
+            skipped=$((skipped + 1))
+            continue
+        fi
+
+        if ! fully_readable "$src"; then
+            if [ "$USE_SUDO" = 1 ]; then
+                act "sudo copy $src -> $area/$rel"
+                if [ "$DRY_RUN" = 0 ]; then
+                    if sudo rsync -a --delete "${EXCLUDES[@]}" "$src" "$dstdir/"; then
+                        sudo chown -R "$(id -u):$(id -g)" "$REPO/$area/$rel"
+                    else
+                        err "failed: $src"; failed=$((failed + 1)); continue
+                    fi
+                fi
+            else
+                warn "needs root to read, skipped: $src   (re-run with --sudo)"
+                skipped=$((skipped + 1))
+                continue
+            fi
+        else
+            act "copy $src -> $area/$rel"
+            if [ "$DRY_RUN" = 0 ]; then
+                mkdir -p "$dstdir"
+                # --delete prunes only inside the directory being transferred,
+                # never its siblings, and only ever inside this repo.
+                if ! rsync -a --delete "${EXCLUDES[@]}" "$src" "$dstdir/"; then
+                    rc=$?; err "rsync failed (exit $rc): $src"
+                    failed=$((failed + 1)); continue
+                fi
+            fi
+        fi
+        n=$((n + 1))
+    done < <(read_manifest)
+
+    say "$n path(s) collected, $skipped skipped, $failed failed"
+    [ "$failed" -eq 0 ]
+}
+
+# --- prune build artifacts -------------------------------------------------
+# A manifest entry like .local/bin sweeps up installed binaries alongside the
+# scripts you actually want. Git never forgets a blob, so a stray 14 MB
+# executable bloats the history permanently. Small binary assets that belong to
+# a config (compiled Qt shaders, icon atlases) are deliberately kept.
+MAX_FILE_KB=1024
+prune_artifacts() {
+    local f t sz removed=0
+    [ "$DRY_RUN" = 1 ] && { act "prune executables and files over ${MAX_FILE_KB} KB"; return 0; }
+    while IFS= read -r -d '' f; do
+        t=$(file -b --mime-type "$f" 2>/dev/null)
+        sz=$(stat -c%s "$f" 2>/dev/null || echo 0)
+        if [[ $t == application/x-*executable ]] || [[ $t == application/x-sharedlib ]] \
+           || [ "$sz" -gt $((MAX_FILE_KB * 1024)) ]; then
+            warn "pruned: ${f#"$REPO"/} ($((sz / 1024)) KB, $t)"
+            rm -f "$f"
+            removed=$((removed + 1))
+        fi
+    done < <(find "$REPO/home" "$REPO/etc" -type f -print0 2>/dev/null)
+    [ "$removed" -gt 0 ] && say "pruned $removed binary/oversized file(s)"
+    return 0
+}
+
+# --- package lists ---------------------------------------------------------
+packages() {
+    local p="$REPO/packages"
+    if [ "$DRY_RUN" = 1 ]; then act "write package lists to packages/"; return 0; fi
+    mkdir -p "$p"
+
+    # dnf5's --userinstalled is unreliable here (returns a single entry), so
+    # record the full rpm set and try history separately.
+    rpm -qa --qf '%{NAME}\n' 2>/dev/null | sort -u > "$p/rpm-all.txt"
+    dnf history userinstalled 2>/dev/null | sed '1d' | awk 'NF{print $1}' | sort -u \
+        > "$p/dnf-userinstalled.txt"
+    [ -s "$p/dnf-userinstalled.txt" ] || rm -f "$p/dnf-userinstalled.txt"
+
+    flatpak list --app --columns=application 2>/dev/null | sort -u > "$p/flatpak.txt"
+    grep -h -E '^\[|^baseurl=|^metalink=' /etc/yum.repos.d/*.repo 2>/dev/null > "$p/repos.txt"
+
+    # DMS plugins are excluded from the tree, so record which are installed.
+    if [ -d "$HOME_ROOT/.config/DankMaterialShell/plugins" ]; then
+        find "$HOME_ROOT/.config/DankMaterialShell/plugins" -maxdepth 1 -mindepth 1 \
+            -printf '%f\n' 2>/dev/null | grep -v '\.meta$' | sort > "$p/dms-plugins.txt"
+    fi
+
+    say "package lists written ($(wc -l < "$p/rpm-all.txt" 2>/dev/null || echo 0) rpms)"
+}
+
+# --- secret scan: reads the repo only --------------------------------------
+scan_secrets() {
+    local hits=0 pat desc entry
+    local -a checks=(
+        'gh[pousr]_[A-Za-z0-9]{20,}|GitHub token'
+        'github_pat_[A-Za-z0-9_]{20,}|GitHub fine-grained PAT'
+        'BEGIN [A-Z ]*PRIVATE KEY|private key block'
+        'AKIA[0-9A-Z]{16}|AWS access key'
+        'xox[baprs]-[A-Za-z0-9-]{10,}|Slack token'
+        'sk-[A-Za-z0-9]{32,}|API secret key'
+        'Authorization:\s*(Bearer|Basic)\s+[A-Za-z0-9._-]{16,}|auth header'
+    )
+    say "scanning repo contents for secrets"
+    for entry in "${checks[@]}"; do
+        pat=${entry%%|*}; desc=${entry##*|}
+        if grep -rEIl --exclude-dir=.git "$pat" "$REPO" 2>/dev/null | grep -q .; then
+            err "possible $desc:"
+            grep -rEIn --exclude-dir=.git "$pat" "$REPO" 2>/dev/null | head -5 | sed 's/^/      /'
+            hits=$((hits + 1))
+        fi
+    done
+
+    if find "$REPO" -path "$REPO/.git" -prune -o \
+         \( -name '*.pem' -o -name '*.key' -o -name 'hosts.yml' \) -print 2>/dev/null | grep -q .; then
+        err "key/credential files present in repo:"
+        find "$REPO" -path "$REPO/.git" -prune -o \
+             \( -name '*.pem' -o -name '*.key' -o -name 'hosts.yml' \) -print | sed 's/^/      /'
+        hits=$((hits + 1))
+    fi
+
+    if [ "$hits" -gt 0 ]; then
+        err "$hits issue(s) -- do NOT push until resolved"
+        return 1
+    fi
+    say "clean: no secrets detected"
+}
+
+# --- restore: repo -> live. The only writing mode. -------------------------
+restore() {
+    local area rel src dst reply
+    warn "This OVERWRITES live config on this machine with the repo contents."
+    warn "Paths that would be overwritten:"
+    while read -r area rel; do
+        [ -e "$REPO/$area/$rel" ] && printf '      %s\n' "$(area_root "$area")/$rel"
+    done < <(read_manifest)
+    read -rp "Type 'yes' to continue: " reply
+    [ "$reply" = yes ] || { say "aborted, nothing changed"; return 1; }
+
+    while read -r area rel; do
+        src="$REPO/$area/$rel"; dst=$(area_root "$area")/$rel
+        [ -e "$src" ] || continue
+        if [ "$area" = etc ]; then
+            sudo rsync -a "$src" "$(dirname "$dst")/"
+        else
+            mkdir -p "$(dirname "$dst")"
+            rsync -a "$src" "$(dirname "$dst")/"
+        fi
+        printf '   restored %s\n' "$dst"
+    done < <(read_manifest)
+    say "restore complete"
+}
+
+main() {
+    case "${1:-}" in
+        --dry-run) DRY_RUN=1; say "DRY RUN -- nothing will be written"; collect; prune_artifacts; packages ;;
+        --sudo)    USE_SUDO=1; collect; prune_artifacts; packages; scan_secrets ;;
+        --check)   scan_secrets ;;
+        --restore) restore ;;
+        "")        collect; prune_artifacts; packages; scan_secrets ;;
+        *)         echo "usage: sync.sh [--dry-run|--sudo|--check|--restore]" >&2; exit 2 ;;
+    esac
+}
+
+main "$@"

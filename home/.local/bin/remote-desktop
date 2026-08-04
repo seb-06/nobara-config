@@ -1,0 +1,206 @@
+#!/usr/bin/env bash
+# Start/stop a Hyprland session + Sunshine over SSH, so Moonlight can connect.
+#
+#   remote-desktop up      switch to VT7, start Hyprland, bring Sunshine up
+#   remote-desktop down    stop Sunshine + Hyprland, switch back to the greeter
+#   remote-desktop status  show what is currently running
+#
+# Needs a TTY for sudo:   ssh -t <host> remote-desktop up
+set -uo pipefail
+
+UNIT=hyprland-remote.service
+SUNSHINE=app-dev.lizardbyte.app.Sunshine.service
+SESSION_VT=7
+GREETER_VT=1
+HEADLESS_MODE=2560x1440@60
+RUNDIR=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m ~ \033[0m%s\n' "$*"; }
+err()  { printf '\033[1;31m !!\033[0m %s\n' "$*" >&2; }
+
+# --- Hyprland instance discovery ------------------------------------------
+# Crashed sessions leave stale dirs in $XDG_RUNTIME_DIR/hypr that still look
+# like live instances to hyprctl. Probe newest-first and pin the one that
+# actually answers, rather than letting hyprctl guess.
+find_live_instance() {
+    local d sig
+    for d in $(ls -1dt "$RUNDIR"/hypr/*/ 2>/dev/null); do
+        sig=$(basename "$d")
+        if HYPRLAND_INSTANCE_SIGNATURE="$sig" hyprctl monitors -j >/dev/null 2>&1; then
+            printf '%s\n' "$sig"
+            return 0
+        fi
+    done
+    return 1
+}
+
+pin_instance() {
+    local sig
+    sig=$(find_live_instance) || return 1
+    export HYPRLAND_INSTANCE_SIGNATURE="$sig"
+}
+
+wait_for_hyprland() {
+    local i
+    for i in $(seq 1 30); do
+        pin_instance && return 0
+        if ! systemctl is-active --quiet "$UNIT"; then
+            err "$UNIT died during startup"
+            return 1
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+monitor_count() { hyprctl monitors -j 2>/dev/null | jq 'length' 2>/dev/null; }
+
+# --- session environment ---------------------------------------------------
+# Sunshine reads WAYLAND_DISPLAY from the systemd user manager. hyprland.conf
+# publishes it via dbus-update-activation-environment, but that runs as an
+# exec-once, so it can lag behind the IPC socket. Without it Sunshine exits
+# "Unable to find display or encoder during startup" -- see sunshine.log.
+ensure_wayland_env() {
+    local i sock
+    for i in $(seq 1 15); do
+        if systemctl --user show-environment 2>/dev/null | grep -q '^WAYLAND_DISPLAY='; then
+            return 0
+        fi
+        sleep 1
+    done
+    warn "Hyprland did not publish WAYLAND_DISPLAY; setting it directly"
+    sock=$(find "$RUNDIR" -maxdepth 1 -name 'wayland-[0-9]*' ! -name '*.lock' \
+             -newermt '-5 minutes' -printf '%f\n' 2>/dev/null | sort | tail -1)
+    if [ -z "$sock" ]; then
+        err "No Wayland socket found in $RUNDIR"
+        return 1
+    fi
+    systemctl --user set-environment WAYLAND_DISPLAY="$sock" XDG_CURRENT_DESKTOP=Hyprland
+    say "Set WAYLAND_DISPLAY=$sock"
+}
+
+# Sunshine's unit has ExecStartPre=/bin/sleep 5, so it reports "activating"
+# for several seconds after a perfectly good start. Poll, don't sleep once.
+wait_for_sunshine() {
+    local i state
+    for i in $(seq 1 40); do
+        state=$(systemctl --user show -P ActiveState "$SUNSHINE" 2>/dev/null)
+        [ "$state" = active ] && return 0
+        if [ "$i" -gt 3 ] && { [ "$state" = failed ] || [ "$state" = inactive ]; }; then
+            return 1
+        fi
+        sleep 1
+    done
+    return 1
+}
+
+ensure_output() {
+    # With the monitors powered off the DP links drop and Hyprland comes up
+    # with zero outputs, leaving Sunshine nothing to capture.
+    local count name
+    count=$(monitor_count)
+    if [ "${count:-0}" -gt 0 ]; then
+        say "${count} physical output(s) active"
+        return 0
+    fi
+    say "No physical outputs -- creating a headless one"
+    hyprctl output create headless >/dev/null || { err "output create failed"; return 1; }
+    sleep 1
+    name=$(hyprctl monitors -j | jq -r '.[0].name // empty')
+    [ -n "$name" ] || { err "headless output did not appear"; return 1; }
+    hyprctl keyword monitor "$name,$HEADLESS_MODE,0x0,1" >/dev/null
+    say "Headless output $name at $HEADLESS_MODE"
+}
+
+conflicting_session() {
+    local s uid vt
+    while read -r s uid _; do
+        [ "$uid" = "$(id -u)" ] || continue
+        vt=$(loginctl show-session "$s" -p VTNr --value 2>/dev/null)
+        if [ "${vt:-0}" -gt 0 ]; then printf '%s (VT%s)\n' "$s" "$vt"; return 0; fi
+    done < <(loginctl list-sessions --no-legend 2>/dev/null)
+    return 1
+}
+
+report_address() {
+    local lan ts
+    lan=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i=="src") print $(i+1)}')
+    ts=$(ip -4 -o addr show 2>/dev/null | awk '$4 ~ /^100\./ {split($4,a,"/"); print a[1]; exit}')
+    say "Ready -- Moonlight to ${lan:-<unknown>}${ts:+  (or $ts over Tailscale)}"
+}
+
+cmd_up() {
+    if systemctl is-active --quiet "$UNIT"; then
+        say "$UNIT already running"
+    else
+        local other
+        if other=$(conflicting_session); then
+            err "Session $other already holds a VT -- you are logged in at the machine."
+            err "Use that session, or log out first."
+            exit 1
+        fi
+        say "Switching console to VT$SESSION_VT"
+        sudo chvt "$SESSION_VT" || { err "chvt failed"; exit 1; }
+        say "Starting Hyprland (greeter stays up on VT$GREETER_VT, just inactive)"
+        if ! sudo systemctl start "$UNIT"; then
+            err "Could not start $UNIT -- journalctl -u $UNIT -b --no-pager"
+            sudo chvt "$GREETER_VT"
+            exit 1
+        fi
+    fi
+
+    say "Waiting for Hyprland"
+    if ! wait_for_hyprland; then
+        err "Hyprland did not respond. Check: journalctl -u $UNIT -b --no-pager"
+        sudo systemctl stop "$UNIT" 2>/dev/null
+        sudo chvt "$GREETER_VT"
+        err "Rolled back; the greeter is active again on VT$GREETER_VT."
+        exit 1
+    fi
+
+    ensure_output    || exit 1
+    ensure_wayland_env || exit 1
+
+    say "Starting Sunshine"
+    systemctl --user start "$SUNSHINE" || { err "Could not start Sunshine"; exit 1; }
+    if ! wait_for_sunshine; then
+        err "Sunshine is not running. Check: journalctl --user -u $SUNSHINE -b --no-pager"
+        err "and ~/.config/sunshine/sunshine.log"
+        exit 1
+    fi
+
+    report_address
+}
+
+cmd_down() {
+    say "Stopping Sunshine"
+    systemctl --user stop "$SUNSHINE" 2>/dev/null
+    # Switch away before stopping, so TTYVTDisallocate is not asked to free the
+    # foreground VT, and so the greeter takes DRM master back cleanly.
+    say "Switching back to the greeter on VT$GREETER_VT"
+    sudo chvt "$GREETER_VT"
+    say "Stopping Hyprland"
+    sudo systemctl stop "$UNIT" 2>/dev/null
+    say "Done"
+}
+
+cmd_status() {
+    systemctl status "$UNIT" --no-pager -n 0 2>&1 | head -4
+    echo
+    systemctl --user status "$SUNSHINE" --no-pager -n 0 2>&1 | head -4
+    echo
+    if pin_instance; then
+        echo "Hyprland instance: $HYPRLAND_INSTANCE_SIGNATURE"
+        hyprctl monitors -j | jq -r '.[] | "  \(.name) \(.width)x\(.height)@\(.refreshRate|floor)"'
+    else
+        echo "Hyprland not reachable (no live instance)"
+    fi
+}
+
+case "${1:-}" in
+    up)     cmd_up ;;
+    down)   cmd_down ;;
+    status) cmd_status ;;
+    *)      echo "usage: remote-desktop {up|down|status}" >&2; exit 2 ;;
+esac

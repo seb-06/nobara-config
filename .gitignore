@@ -1,0 +1,25 @@
+# Secrets — these must never be committed. sync.sh also refuses to copy them
+# and scans for them, but keep the ignore as a third layer.
+*.pem
+*.key
+*.p12
+*.pfx
+hosts.yml
+*token*
+*secret*
+**/credentials/
+**/sunshine_state.json
+
+# Noise
+*.log
+*.socket
+*.lock
+**/Cache/
+**/cache/
+
+# DMS plugins are independent git clones; packages/dms-plugins.txt records them
+home/.config/DankMaterialShell/plugins/
+
+# Installed binaries that live alongside scripts in ~/.local/bin.
+# sync.sh prunes executables and files over 1 MB; this is the backstop.
+home/.local/bin/spotifyd

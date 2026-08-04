@@ -1,0 +1,13 @@
+# /etc/fstab: static file system information.
+#
+# Use 'blkid' to print the universally unique identifier for a device; this may
+# be used with UUID= as a more robust way to name devices that works even if
+# disks are added and removed. See fstab(5).
+#
+# <file system>             <mount point>  <type>  <options>  <dump>  <pass>
+UUID=540F-06F0                            /boot/efi      vfat    defaults,umask=0077 0 2
+UUID=1a0c0d53-0b6a-487a-af4e-ec2b92706d92 /boot          ext4    defaults   0 2
+/dev/mapper/luks-c84376e3-4eef-4610-9927-687af13ddfed /              btrfs   subvol=/@,compress=zstd:1,x-systemd.device-timeout=0 0 0
+/dev/mapper/luks-c84376e3-4eef-4610-9927-687af13ddfed /home          btrfs   subvol=/@home,compress=zstd:1,x-systemd.device-timeout=0 0 0
+UUID=475be817-2d5e-42a5-a8b8-794af8f7b117 swap           swap    defaults   0 0
+tmpfs                                     /tmp           tmpfs   defaults,noatime,mode=1777 0 0

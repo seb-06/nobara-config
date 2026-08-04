@@ -1,0 +1,32 @@
+{
+  "wallpaperCarousel": {
+    "enabled": true,
+    "expandSelected": "true",
+    "enableHoldExpand": "true",
+    "holdExpandRatio": 50
+  },
+  "dankKDEConnect": {
+    "enabled": true,
+    "selectedDeviceId": "69d7ac8f4d8b4f949d5f44d726196dfa"
+  },
+  "pkgUpdate": {
+    "enabled": true
+  },
+  "dankGifSearch": {
+    "enabled": true
+  },
+  "dankPomodoroTimer": {
+    "enabled": false
+  },
+  "dankHyprlandWindows": {
+    "enabled": true
+  },
+  "wallpaperDiscovery": {
+    "enabled": true,
+    "lastWallpaperUsed": "unsplash"
+  },
+  "hueManager": {
+    "enabled": true,
+    "autoSyncAccent": false
+  }
+}

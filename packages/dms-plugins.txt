@@ -1,0 +1,9 @@
+dankGifSearch
+dankHyprlandWindows
+dankKDEConnect
+dankPomodoroTimer
+hueManager
+pkgUpdate
+.repos
+wallpaperCarousel
+wallpaperDiscovery

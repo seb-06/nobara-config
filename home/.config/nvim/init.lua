@@ -1,0 +1,215 @@
+-- Set leader BEFORE lazy or any plugins load
+vim.g.mapleader = " "
+vim.g.maplocalleader = "\\"
+vim.o.winborder = "rounded"
+
+-- Load all core settings
+require("config.options")
+require("config.keymaps")
+require("config.autocmds")
+
+-- Bootstrap Lazy and tell it to load plugins
+require("config.lazy")
+
+-- vim.o.number = true
+-- vim.o.relativenumber = true
+-- vim.opt.clipboard = "unnamedplus"
+-- vim.opt.mouse = "a"
+-- vim.opt.updatetime = 500
+-- vim.keymap.set("n", "<LeftMouse>", "<Nop>", { desc = "Disable click to move cursor" })
+-- vim.keymap.set("n", "<2-LeftMouse>",      "<Nop>", { desc = "Disable double click" })
+-- vim.keymap.set("i", "<LeftMouse>",        "<Nop>", { desc = "Disable click in insert" })
+-- vim.keymap.set("n", "<RightMouse>", "<Nop>", { desc = "Disable right click menu" })
+-- vim.api.nvim_set_hl(0, "Normal", { bg = "none" })
+-- vim.api.nvim_set_hl(0, "NormalFloat", { bg = "none" })
+-- vim.api.nvim_set_hl(0, "NormalNC", { bg = "none" })
+-- vim.api.nvim_set_hl(0, "SignColumn", { bg = "none" })
+-- vim.cmd("unmenu PopUp.How-to\\ disable\\ mouse")
+-- vim.opt.mousemodel = "extend"
+--
+-- -- Set leader BEFORE lazy
+-- vim.g.mapleader = " "
+-- vim.g.maplocalleader = "\\"
+--
+-- -- _____________________________
+-- -- Keymaps
+-- -- _____________________________
+-- local opts = {noremap = true, silent = true}
+--
+-- -- Map 'jk' to Escape in insert mode
+-- vim.api.nvim_set_keymap('i', 'jk', '<Esc>', opts)
+--
+-- vim.keymap.set({'n', 'v'}, '<Space>', '<Nop>', {silent = true})
+-- vim.keymap.set('n', '<C-s>', '<cmd>update<CR>', opts)
+--
+-- vim.keymap.set({'n', 'i'}, '<Up>', '<Nop>', opts)
+-- vim.keymap.set({'n', 'i'}, '<Down>', '<Nop>', opts)
+-- vim.keymap.set({'n', 'i'}, '<Left>', '<Nop>', opts)
+-- vim.keymap.set({'n', 'i'}, '<Right>', '<Nop>', opts)
+--
+-- -- Workspace navigation
+-- vim.keymap.set("n", "<A-l>", "<cmd>tabnext<cr>", { desc = "Next Workspace" })
+-- vim.keymap.set("n", "<A-h>", "<cmd>tabprevious<cr>", { desc = "Previous Workspace" })
+-- vim.keymap.set("n", "<A-t>", "<cmd>tabnew<cr>", { desc = "New Workspace" })
+-- vim.keymap.set("n", "<A-w>", "<cmd>tabclose<cr>", { desc = "Close Workspace" })
+-- vim.keymap.set("n", "<A-1>", "1gt", { desc = "Switch to Workspace 1" })
+-- vim.keymap.set("n", "<A-2>", "2gt", { desc = "Switch to Workspace 2" })
+-- vim.keymap.set("n", "<A-3>", "3gt", { desc = "Switch to Workspace 3" })
+-- vim.keymap.set("n", "<A-4>", "4gt", { desc = "Switch to Workspace 4" })
+-- vim.keymap.set("n", "<A-5>", "5gt", { desc = "Switch to Workspace 5" })
+-- vim.keymap.set("n", "<A-6>", "6gt", { desc = "Switch to Workspace 6" })
+--
+-- -- Pane navigation / management
+-- vim.keymap.set("n", "H", "<C-w>h", { desc = "Go to Left Pane" })
+-- vim.keymap.set("n", "J", "<C-w>j", { desc = "Go to Lower Pane" })
+-- vim.keymap.set("n", "K", "<C-w>k", { desc = "Go to Upper Pane" })
+-- vim.keymap.set("n", "L", "<C-w>l", { desc = "Go to Right Pane" })
+-- vim.keymap.set("n", "<A-q>", "<C-w>q", { desc = "Close Pane" })
+--
+-- vim.keymap.set("n", "V", "<cmd>vsplit<cr>", { desc = "Split Vertically, creating new pane to the right" })
+-- vim.keymap.set("n", "B", "<cmd>split<cr>", { desc = "Split Below, creating new pane below" })
+--
+-- vim.keymap.set("n", "<A-=>", "<C-w>=", { desc = "Equalise Panes" })
+--
+-- -- Buffer navigation
+-- vim.keymap.set("n", "<C-h>", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
+-- vim.keymap.set("n", "<C-l>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
+-- vim.keymap.set("n", "<C-q>", "<cmd>bdelete<cr>", { desc = "Close Buffer" })
+--
+-- -- page navigation
+-- vim.keymap.set("n", "<A-j>", "10j", { desc = "Jump 10 lines down" })
+-- vim.keymap.set("n", "<A-k>", "10k", { desc = "Jump 10 lines up" })
+--
+-- -- terminal
+-- vim.keymap.set("n", "<C-t>", "<cmd>new | terminal zsh<CR>", { desc = "Terminal (horizontal)" })
+-- vim.keymap.set("n", "<leader>t", "<cmd>vnew | terminal zsh<CR>", { desc = "Terminal (vertical)" })
+-- vim.keymap.set("t", "<Esc>", "<C-\\><C-n>", { desc = "Terminal escape" })
+-- -- _____________________________
+-- -- Tab config
+-- -- _____________________________
+-- vim.opt.tabstop = 4
+-- vim.opt.shiftwidth = 4
+-- vim.opt.softtabstop = 4
+-- vim.opt.expandtab = true
+--
+-- vim.opt.scrolloff = 10
+-- vim.opt.sidescrolloff = 10
+--
+-- vim.api.nvim_create_autocmd("FileType", {
+--   pattern = { "javascript", "html", "css", "lua" },
+--   callback = function()
+--     vim.opt_local.tabstop = 2
+--     vim.opt_local.shiftwidth = 2
+--     vim.opt_local.softtabstop = 2
+--   end,
+-- })
+--
+-- vim.api.nvim_create_autocmd("FileType", {
+--   pattern = { "c", "cpp", "java", "rust" },
+--   callback = function()
+--     vim.opt_local.tabstop = 4
+--     vim.opt_local.shiftwidth = 4
+--     vim.opt_local.softtabstop = 4
+--   end,
+-- })
+--
+-- -- _____________________________
+-- -- Bootstrap lazy.nvim
+-- -- _____________________________
+-- local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
+-- if not (vim.uv or vim.loop).fs_stat(lazypath) then
+--   local lazyrepo = "https://github.com/folke/lazy.nvim.git"
+--   local out = vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
+--   if vim.v.shell_error ~= 0 then
+--     vim.api.nvim_echo({
+--       { "Failed to clone lazy.nvim:\n", "ErrorMsg" },
+--       { out, "WarningMsg" },
+--       { "\nPress any key to exit..." }
+--     }, true, {})
+--     vim.fn.getchar()
+--     os.exit(1)
+--   end
+-- end
+-- vim.opt.rtp:prepend(lazypath)
+--
+-- -- Setup lazy.nvim
+-- require("lazy").setup({
+--   spec = {
+--     { import = "plugins" },
+--   },
+--   install = { colorscheme = { "habamax" } },
+--   checker = { enabled = true },
+-- })
+--
+-- -- _____________________________
+-- -- UI Settings
+-- -- _____________________________
+-- vim.opt.laststatus = 3  -- Global statusline
+-- vim.opt.showtabline = 2
+--
+-- vim.opt.title = true
+-- vim.opt.titlestring = '%t'
+--
+-- -- WezTerm tab title sync
+-- vim.api.nvim_create_autocmd({ "BufEnter", "BufLeave", "VimEnter" }, {
+--   callback = function()
+--     local title = vim.fn.bufname() ~= '' and vim.fn.fnamemodify(vim.fn.bufname(), ':t') or 'nvim'
+--     vim.fn.system('wezterm cli set-tab-title --pane-id $WEZTERM_PANE ' .. vim.fn.shellescape(title))
+--   end,
+-- })
+--
+-- -- _____________________________
+-- -- Plugin Configuration (after lazy loads)
+-- -- _____________________________
+--
+-- vim.cmd.colorscheme("kanagawa-wave")
+-- vim.api.nvim_set_hl(0, "Visual", {bg = "#2E94DB" })
+-- vim.api.nvim_set_hl(0, "Comment", { fg = "#6b9af5", italic = true })
+-- vim.api.nvim_set_hl(0, "LineNr",       { fg = "#BFC8F5", bg = "none" })
+-- vim.api.nvim_set_hl(0, "LineNrAbove",  { fg = "#BFC8F5", bg = "none" })
+-- vim.api.nvim_set_hl(0, "LineNrBelow",  { fg = "#BFC8F5", bg = "none" })
+-- vim.api.nvim_set_hl(0, "SignColumn", { bg = "none" })
+-- vim.api.nvim_set_hl(0, "DiagnosticSignError", { bg = "none" })
+-- vim.api.nvim_set_hl(0, "DiagnosticSignWarn",  { bg = "none" })
+-- vim.api.nvim_set_hl(0, "DiagnosticSignInfo",  { bg = "none" })
+-- vim.api.nvim_set_hl(0, "DiagnosticSignHint",  { bg = "none" })
+--
+-- -- Rainbow delimiters
+-- vim.g.rainbow_delimiters = {
+--   strategy = {
+--     [''] = 'rainbow-delimiters.strategy.global',
+--   },
+--   query = {
+--     [''] = 'rainbow-delimiters',
+--   },
+--   highlight = {
+--     'RainbowDelimiterRed',
+--     'RainbowDelimiterYellow',
+--     'RainbowDelimiterBlue',
+--     'RainbowDelimiterOrange',
+--     'RainbowDelimiterGreen',
+--     'RainbowDelimiterViolet',
+--     'RainbowDelimiterCyan',
+--   },
+-- }
+--
+-- -- nvim-tree
+-- require("nvim-tree").setup({
+--   view = {
+--     width = 30,
+--   },
+--   renderer = {
+--     icons = {
+--       glyphs = {
+--         git = {
+--           unstaged = "✗",
+--           staged = "✓",
+--           unmerged = "",
+--           renamed = "➜",
+--           untracked = "★",
+--         },
+--       },
+--     },
+--   },
+-- })
+
