@@ -125,7 +125,7 @@ fully_readable() {
 
 # --- collect: live -> repo -------------------------------------------------
 collect() {
-    local area rel src dstdir n=0 skipped=0 failed=0 rc
+    local area rel src dstdir n=0 skipped=0 failed=0 partial=0 rc errout
     while read -r area rel; do
         src=$(area_root "$area")/$rel || { err "unknown area: $area"; continue; }
         dstdir="$REPO/$area/$(dirname "$rel")"
@@ -142,20 +142,15 @@ collect() {
             continue
         fi
 
-        if ! fully_readable "$src"; then
-            if [ "$USE_SUDO" = 1 ]; then
-                act "sudo copy $src -> $area/$rel"
-                if [ "$DRY_RUN" = 0 ]; then
-                    if sudo rsync -a --delete "${EXCLUDES[@]}" "$src" "$dstdir/"; then
-                        sudo chown -R "$(id -u):$(id -g)" "$REPO/$area/$rel"
-                    else
-                        err "failed: $src"; failed=$((failed + 1)); continue
-                    fi
+        if [ "$USE_SUDO" = 1 ] && ! fully_readable "$src"; then
+            act "sudo copy $src -> $area/$rel"
+            if [ "$DRY_RUN" = 0 ]; then
+                mkdir -p "$dstdir"
+                if sudo rsync -a --delete "${EXCLUDES[@]}" "$src" "$dstdir/"; then
+                    sudo chown -R "$(id -u):$(id -g)" "$REPO/$area/$rel"
+                else
+                    err "failed: $src"; failed=$((failed + 1)); continue
                 fi
-            else
-                warn "needs root to read, skipped: $src   (re-run with --sudo)"
-                skipped=$((skipped + 1))
-                continue
             fi
         else
             act "copy $src -> $area/$rel"
@@ -163,16 +158,30 @@ collect() {
                 mkdir -p "$dstdir"
                 # --delete prunes only inside the directory being transferred,
                 # never its siblings, and only ever inside this repo.
-                if ! rsync -a --delete "${EXCLUDES[@]}" "$src" "$dstdir/"; then
-                    rc=$?; err "rsync failed (exit $rc): $src"
-                    failed=$((failed + 1)); continue
-                fi
+                errout=$(rsync -a --delete "${EXCLUDES[@]}" "$src" "$dstdir/" 2>&1 >/dev/null)
+                rc=$?
+                case $rc in
+                    0) ;;
+                    23|24)
+                        # Partial transfer -- some files unreadable. Not fatal,
+                        # and not silent. Under /etc the unreadable files are
+                        # precisely the root-only secrets that enforce_etc_mode
+                        # strips anyway: /etc/coolercontrol is readable except
+                        # for .passwd and its key, so an all-or-nothing gate
+                        # would discard the fan curves to avoid files we
+                        # already refuse twice over.
+                        warn "partial: $src ($(grep -c 'ermission denied' <<<"$errout") file(s) need root)"
+                        partial=$((partial + 1)) ;;
+                    *)  err "rsync failed (exit $rc): $src"
+                        [ -n "$errout" ] && printf '%s\n' "$errout" | head -3 | sed 's/^/      /'
+                        failed=$((failed + 1)); continue ;;
+                esac
             fi
         fi
         n=$((n + 1))
     done < <(read_manifest)
 
-    say "$n path(s) collected, $skipped skipped, $failed failed"
+    say "$n collected, $skipped skipped, $partial partial, $failed failed"
     [ "$failed" -eq 0 ]
 }
 
@@ -198,6 +207,37 @@ enforce_denylist() {
     if [ "$removed" -gt 0 ]; then
         warn "deny-list removed $removed file(s) -- tighten manifest.conf so this does not recur"
     fi
+    return 0
+}
+
+# --- refuse non-world-readable /etc files ----------------------------------
+# Generic backstop that does not rely on knowing a filename in advance.
+# Under /etc, a file root has deliberately made non-world-readable is almost
+# always a secret: /etc/coolercontrol/.passwd, ssh host keys, wpa_supplicant.conf,
+# NetworkManager .nmconnection profiles. None of those match a name pattern
+# reliably -- .passwd in particular matches nothing and contains a bare hash
+# that no content signature will catch.
+#
+# Scoped to /etc on purpose. In $HOME the same rule misfires: gtk-3.0/settings.ini
+# and kdedefaults/* are mode 600 here purely from a theming tool's umask, and
+# are ordinary config.
+enforce_etc_mode() {
+    local f relpath live mode removed=0
+    [ "$DRY_RUN" = 1 ] && { act "drop /etc files that are not world-readable"; return 0; }
+    [ -d "$REPO/etc" ] || return 0
+    while IFS= read -r -d '' f; do
+        relpath=${f#"$REPO"/etc/}
+        live=/etc/$relpath
+        [ -e "$live" ] || continue
+        mode=$(stat -c '%a' "$live" 2>/dev/null) || continue
+        case ${mode: -1} in
+            [4567]) ;;
+            *) err "NOT WORLD-READABLE: removed etc/$relpath (mode $mode -- treated as secret)"
+               rm -f "$f"; removed=$((removed + 1)) ;;
+        esac
+    done < <(find "$REPO/etc" \( -type f -o -type l \) -print0 2>/dev/null)
+    find "$REPO/etc" -mindepth 1 -type d -empty -delete 2>/dev/null
+    [ "$removed" -gt 0 ] && warn "dropped $removed non-world-readable /etc file(s)"
     return 0
 }
 
@@ -278,6 +318,31 @@ packages() {
     fi
 
     say "package lists written ($(wc -l < "$p/rpm-all.txt" 2>/dev/null || echo 0) rpms)"
+}
+
+# --- external git clones ---------------------------------------------------
+# Config directories that are really someone else's git repo: HyprQuickFrame,
+# the DankMaterialShell plugins. Vendoring them would republish third-party
+# code, add nested .git directories that commit as broken phantom submodules,
+# and go stale against upstream. Record URL + exact commit instead, so a
+# rebuild can re-clone the same revision.
+external_repos() {
+    local p="$REPO/packages" g d url commit out
+    [ "$DRY_RUN" = 1 ] && { act "record external git clones to packages/external-repos.txt"; return 0; }
+    mkdir -p "$p"
+    out="$p/external-repos.txt"
+    {
+        printf '# Git clones inside the config tree, recorded rather than vendored.\n'
+        printf '# Re-clone each at the pinned commit when rebuilding.\n'
+        printf '# path\turl\tcommit\n'
+    } > "$out"
+    while IFS= read -r g; do
+        d=${g%/.git}
+        url=$(git -C "$d" remote get-url origin 2>/dev/null) || url='(no origin)'
+        commit=$(git -C "$d" rev-parse HEAD 2>/dev/null) || commit='(unknown)'
+        printf '%s\t%s\t%s\n' "${d#"$HOME_ROOT"/}" "$url" "$commit" >> "$out"
+    done < <(find "$HOME_ROOT/.config" -maxdepth 4 -name .git -type d 2>/dev/null | sort)
+    say "recorded $(grep -cv '^#' "$out") external clone(s)"
 }
 
 # --- secret scan: reads the repo only --------------------------------------
@@ -373,12 +438,15 @@ restore() {
 main() {
     case "${1:-}" in
         --dry-run) DRY_RUN=1; say "DRY RUN -- nothing will be written"
-                   collect; enforce_denylist; prune_orphans; prune_artifacts; packages ;;
+                   collect; enforce_denylist; enforce_etc_mode; prune_orphans; prune_artifacts
+                   packages; external_repos ;;
         --sudo)    USE_SUDO=1
-                   collect; enforce_denylist; prune_orphans; prune_artifacts; packages; scan_secrets ;;
-        --check)   enforce_denylist; scan_secrets ;;
+                   collect; enforce_denylist; enforce_etc_mode; prune_orphans; prune_artifacts
+                   packages; external_repos; scan_secrets ;;
+        --check)   enforce_denylist; enforce_etc_mode; scan_secrets ;;
         --restore) restore ;;
-        "")        collect; enforce_denylist; prune_orphans; prune_artifacts; packages; scan_secrets ;;
+        "")        collect; enforce_denylist; enforce_etc_mode; prune_orphans; prune_artifacts
+                   packages; external_repos; scan_secrets ;;
         *)         echo "usage: sync.sh [--dry-run|--sudo|--check|--restore]" >&2; exit 2 ;;
     esac
 }

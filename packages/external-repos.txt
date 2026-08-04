@@ -1,0 +1,7 @@
+# Git clones inside the config tree, recorded rather than vendored.
+# Re-clone each at the pinned commit when rebuilding.
+# path	url	commit
+.config/DankMaterialShell/plugins/hueManager	https://github.com/derethil/dms-hue-manager	e0877d7c9bc7260e6a2eb124d150846e7a4d40e3
+.config/DankMaterialShell/plugins/pkgUpdate	https://github.com/rahulmysore23/dms-pkg-update	a17dd21f6f72582ede70646db9d0eefc302d05bc
+.config/DankMaterialShell/plugins/wallpaperCarousel	https://github.com/motor-dev/wallpaperCarousel	c08fbb92c39d4d778bb08e520cfd96e395594440
+.config/quickshell/HyprQuickFrame	https://github.com/Ronin-CK/HyprQuickFrame	57f0629b4af9740c704e5f315f9aafe487952095
