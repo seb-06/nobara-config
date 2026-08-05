@@ -66,3 +66,6 @@ shaders, for instance — are kept.
 3. `./sync.sh --restore`.
 4. Re-create the excluded secrets by hand: `gh auth login`, re-pair Sunshine
    clients, re-pair KDE Connect.
+
+
+Disclaimer: manifest.conf and sync.sh built with the help of AI Agents.
