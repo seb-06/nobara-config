@@ -22,6 +22,9 @@ hosts.yml
 **/.dms-backups/
 old.*
 *.bak
+*.backup
+*.old
+*.save
 *.orig
 *.rej
 *.swp
