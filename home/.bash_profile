@@ -9,3 +9,8 @@ fi
 
 export PATH=$PATH:/home/seb/.spicetify
 . "$HOME/.cargo/env"
+
+
+# Added by Toolbox App
+export PATH="$PATH:/home/seb/.local/share/JetBrains/Toolbox/scripts"
+

@@ -31,8 +31,8 @@ output_path = '~/.config/spicetify/Themes/Sleek/color.ini'
 post_hook = 'spicetify watch -s 2>&1 | sed "/Reloaded Spotify/q"'
 
 [templates.hyprland]
-input_path = '/home/seb/.config/matugen/templates/hyprland-colors.conf'
-output_path = '/home/seb/.config/hypr/matugen/colors.conf'
+input_path = '/home/seb/.config/matugen/templates/hyprland-colors.lua'
+output_path = '/home/seb/.config/hypr/matugen/colors.lua'
 post_hook = 'hyprctl reload || true'
 
 # [templates.steam]

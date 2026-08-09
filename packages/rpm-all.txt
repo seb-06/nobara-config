@@ -193,6 +193,11 @@ cirrus-audio-firmware
 cjson
 clang19-libs
 clang19-resource-filesystem
+clang21
+clang21-devel
+clang21-libs
+clang21-resource-filesystem
+clang21-tools-extra
 clang-libs
 clang-resource-filesystem
 clinfo
@@ -215,6 +220,7 @@ compat-gpgmepp124
 compat-lua-libs
 compiler-rt
 compiler-rt19
+compiler-rt21
 composefs
 composefs-libs
 compsize
@@ -1289,6 +1295,7 @@ libe-book
 libebur128
 libeconf
 libedit
+libedit-devel
 libei
 libeis
 libeot
@@ -1467,6 +1474,8 @@ libogg
 libomp
 libomp19
 libomp19-devel
+libomp21
+libomp21-devel
 libomp-devel
 libopenjph
 libopenmpt
@@ -1708,9 +1717,18 @@ lirc-libs
 live555
 livesys-scripts
 lksctp-tools
+lld
+lld-libs
 llhttp
 llvm19-filesystem
 llvm19-libs
+llvm21
+llvm21-devel
+llvm21-filesystem
+llvm21-googletest
+llvm21-libs
+llvm21-static
+llvm21-test
 llvm-filesystem
 llvm-libs
 lmdb-libs
@@ -1823,7 +1841,9 @@ mythes
 mythes-en
 ncurses
 ncurses-base
+ncurses-c++-libs
 ncurses-compat-libs
+ncurses-devel
 ncurses-libs
 ncurses-term
 neon

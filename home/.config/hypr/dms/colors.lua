@@ -4,20 +4,20 @@
 hl.config({
 	general = {
 		col = {
-			active_border = "rgb(acc7ff)",
+			active_border = "rgb(aac7ff)",
 			inactive_border = "rgb(8e9099)",
 		},
 	},
 	group = {
 		col = {
-			border_active = "rgb(acc7ff)",
+			border_active = "rgb(aac7ff)",
 			border_inactive = "rgb(8e9099)",
 			border_locked_active = "rgb(ffb4ab)",
 			border_locked_inactive = "rgb(8e9099)",
 		},
 		groupbar = {
 			col = {
-				active = "rgb(acc7ff)",
+				active = "rgb(aac7ff)",
 				inactive = "rgb(8e9099)",
 				locked_active = "rgb(ffb4ab)",
 				locked_inactive = "rgb(8e9099)",
