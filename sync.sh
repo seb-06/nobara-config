@@ -64,6 +64,22 @@ EXCLUDES=(
     --exclude 'cache/'
     --exclude '*.socket'
     --exclude '*.lock'
+    # Backups and editor leftovers. Tools that rewrite config in place (DMS,
+    # matugen) leave timestamped copies beside the original. Git already keeps
+    # every previous version of every tracked file, so committing these is
+    # duplicated history that only makes the tree harder to read.
+    #
+    # Verified against the live tree before adding: these match 27 files, all of
+    # them backups or state markers, and nothing under /etc.
+    --exclude '.dms-backups/'
+    --exclude 'old.*'
+    --exclude '*.bak'
+    --exclude '*.orig'
+    --exclude '*.rej'
+    --exclude '*.swp'
+    --exclude '*~'
+    --exclude '*.[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'
+    --exclude '.changelog-*'           # DMS "you have seen this release" marker
 )
 
 # Paths sync.sh refuses to copy EVEN IF manifest.conf names them. The manifest

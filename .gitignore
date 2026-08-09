@@ -17,6 +17,18 @@ hosts.yml
 **/Cache/
 **/cache/
 
+# Backups left beside config by tools that rewrite it in place (DMS, matugen).
+# Git already keeps every earlier version, so these are duplicated history.
+**/.dms-backups/
+old.*
+*.bak
+*.orig
+*.rej
+*.swp
+*~
+*.[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]
+.changelog-*
+
 # DMS plugins are independent git clones; packages/dms-plugins.txt records them
 home/.config/DankMaterialShell/plugins/
 
