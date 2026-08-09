@@ -124,3 +124,4 @@ configures carry their own licenses.
 ## AI Usage Disclaimer
 
 [manifest.conf](manifest.conf) and the scripts: [sync.sh](sync.sh), and [remote-desktop](home/.local/bin/remote-desktop) were made ussing an AI agent. Additionally AI was used to convert my hyprland.conf to hyprland.lua and create the baseline for this README.
+
