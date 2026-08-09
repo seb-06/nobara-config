@@ -4,8 +4,13 @@ Configuration for a Nobara 44 (Fedora) workstation running Hyprland and
 DankMaterialShell, with a scripted path for bringing the desktop up headlessly
 over SSH and streaming it to another machine.
 
-<!-- Add a desktop screenshot as screenshot.png, then uncomment: -->
-<!-- ![Desktop](screenshot.png) -->
+![Hyprland desktop with the DankMaterialShell top bar and dock](docs/desktop.webp)
+
+Everything below sits on the same wallpaper-derived palette: Spotify and Neovim
+from their own matugen templates, fastfetch and yazi through the terminal's
+colors, all regenerated when the wallpaper changes.
+
+![Tiled fastfetch, Spotify, yazi and Neovim](docs/apps.webp)
 
 | | |
 |---|---|
