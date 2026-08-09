@@ -9,12 +9,12 @@ over SSH and streaming it to another machine.
 
 | | |
 |---|---|
-| **Compositor** | Hyprland, configured in Lua rather than `hyprland.conf` |
+| **Compositor** | Hyprland |
 | **Shell** | DankMaterialShell (Quickshell) |
-| **Theming** | matugen — one wallpaper drives the palette via 12 templates |
-| **Terminals** | kitty, Ghostty |
+| **Theming** | matugen — dms wallpaper switcher with previews drives the palette via 12 templates |
+| **Terminal** | Ghostty |
 | **Streaming** | Sunshine, reachable from Moonlight clients |
-| **Hardware** | RTX 4080 + Raphael iGPU, LUKS-encrypted btrfs root |
+| **Hardware** | Ryzen 7800X3D, RTX 4080, 64GB DDR5 Corsair Dominator Platinum |
 
 ## Layout
 
@@ -26,6 +26,7 @@ over SSH and streaming it to another machine.
 | `manifest.conf` | the allowlist deciding what is tracked |
 | `sync.sh` | pulls live config into the repo, or pushes it back out |
 
+## Sync script usage
 ```sh
 ./sync.sh --dry-run   # show what would be copied; writes nothing
 ./sync.sh             # live config -> repo, refresh package lists, scan for secrets
@@ -59,7 +60,7 @@ contend.
 ## Design notes
 
 **Allowlist, not ignore-list.** `~/.config` is ~3.4 GB here, almost entirely
-application state (heroic 1.9 G, discord 987 M, zen 317 M). Tracking everything
+application state (heroic games launcher 1.9 G, discord 987 M, zen 317 M). Tracking everything
 and excluding the rest would be unmanageable, and — more importantly — it would
 leak every *new* secret by default. `manifest.conf` names what is tracked;
 everything else is invisible unless it is deliberately added.
@@ -70,8 +71,7 @@ this repo existing, so deleting the clone cannot break the desktop and a bad
 `git checkout` cannot take the session down. The cost is that `sync.sh` has to
 be run to pick changes up.
 
-**Secrets are kept out in layers**, because this repo is public and a single
-mistake is permanent — git keeps every version of every file forever:
+**Secrets are kept out in layers**
 
 1. `sync.sh` refuses to copy credential directories, key material, `hosts.yml`
    and `sunshine_state.json` (paired-client certificates) — *even if
@@ -119,3 +119,8 @@ machine, and go stale against upstream.
 
 MIT — see [LICENSE](LICENSE). Configuration only; the third-party projects it
 configures carry their own licenses.
+
+
+## AI Usage Disclaimer
+
+[manifest.conf](manifest.conf) and the scripts: [sync.sh](sync.sh), and [remote-desktop](home/.local/bin/remote-desktop) were made ussing an AI agent. Additionally AI was used to convert my hyprland.conf to hyprland.lua and create the baseline for this README.
