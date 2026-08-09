@@ -1,4 +1,4 @@
-# Secrets — these must never be committed. sync.sh also refuses to copy them
+# Secrets, these must never be committed. sync.sh also refuses to copy them
 # and scans for them, but keep the ignore as a third layer.
 *.pem
 *.key

@@ -69,9 +69,6 @@ hl.config({
         border_size = 2,
         layout      = "dwindle",
 
-        -- Allow async page-flips (screen tearing) for lower input latency in games.
-        -- Harmless on its own — only activates on windows with an `immediate` rule
-        -- (see the gaming line in WINDOW RULES below).
         allow_tearing = true,
     },
 })
@@ -229,8 +226,8 @@ hl.layer_rule({
 -- ==================
 -- GENERATED FRAGMENTS
 -- ==================
--- These are written by matugen and DMS. Do not edit them by hand — they are
--- regenerated when you change wallpaper or use DMS Settings.
+-- Written by matugen and DMS. Regenerated on wallpaper change or from DMS
+-- Settings, so hand edits are lost.
 -- matugen palette (wallpaper-derived colors)
 use("matugen.colors", function() require("matugen.colors") end)
 -- DMS Settings > Displays

@@ -11,7 +11,7 @@ over SSH and streaming it to another machine.
 |---|---|
 | **Compositor** | Hyprland |
 | **Shell** | DankMaterialShell (Quickshell) |
-| **Theming** | matugen — dms wallpaper switcher with previews drives the palette via 12 templates |
+| **Theming** | matugen, palette driven by the dms wallpaper switcher (with previews) via 12 templates |
 | **Terminal** | Ghostty |
 | **Streaming** | Sunshine, reachable from Moonlight clients |
 | **Hardware** | Ryzen 7800X3D, RTX 4080, 64GB DDR5 Corsair Dominator Platinum |
@@ -20,8 +20,8 @@ over SSH and streaming it to another machine.
 
 | Path | Contents |
 |---|---|
-| `home/` | mirrors `/home/seb` — compositor, shell, terminals, theming, user units |
-| `etc/` | mirrors `/etc` — bootloader, fstab, kernel/modprobe, udev, login manager |
+| `home/` | mirrors `/home/seb`: compositor, shell, terminals, theming, user units |
+| `etc/` | mirrors `/etc`: bootloader, fstab, kernel/modprobe, udev, login manager |
 | `packages/` | installed rpm/flatpak sets, enabled repos, external git clones |
 | `manifest.conf` | the allowlist deciding what is tracked |
 | `sync.sh` | pulls live config into the repo, or pushes it back out |
@@ -36,7 +36,7 @@ over SSH and streaming it to another machine.
 
 ## Starting the desktop from a headless boot
 
-The machine's power switch is a smart plug, so it can be turned on remotely —
+The machine's power switch is a smart plug, so it can be turned on remotely,
 but that only gets to a login prompt, and a display manager is no use with
 nobody at the keyboard. `remote-desktop` closes the gap over SSH:
 
@@ -49,10 +49,10 @@ ssh -t nobara-pc remote-desktop down
 Autologin would have solved this too, and was rejected: it weakens the machine
 permanently to serve an occasional need. Instead a systemd unit uses
 `PAMName=login` with `TTYPath=/dev/tty7` to open a **real logind session on
-seat0** — which is what Hyprland actually requires. Without one, libseat cannot
+seat0**, which is what Hyprland actually requires. Without one, libseat cannot
 acquire DRM master and the compositor aborts during backend init.
 
-tty7 is not arbitrary either: logind's `NAutoVTs=6` spawns a getty on VTs 1–6
+tty7 is not arbitrary either: logind's `NAutoVTs=6` spawns a getty on VTs 1-6
 the moment one is activated, which races the unit for the terminal. VT 7 is
 past that range, so the graphical login manager keeps tty1 and the two never
 contend.
@@ -61,7 +61,7 @@ contend.
 
 **Allowlist, not ignore-list.** `~/.config` is ~3.4 GB here, almost entirely
 application state (heroic games launcher 1.9 G, discord 987 M, zen 317 M). Tracking everything
-and excluding the rest would be unmanageable, and — more importantly — it would
+and excluding the rest would be unmanageable, and, more importantly, it would
 leak every *new* secret by default. `manifest.conf` names what is tracked;
 everything else is invisible unless it is deliberately added.
 
@@ -74,7 +74,7 @@ be run to pick changes up.
 **Secrets are kept out in layers**
 
 1. `sync.sh` refuses to copy credential directories, key material, `hosts.yml`
-   and `sunshine_state.json` (paired-client certificates) — *even if
+   and `sunshine_state.json` (paired-client certificates), *even if
    `manifest.conf` names them*. The manifest is a file that gets edited
    casually a year later; this list is what stops a casual edit leaking.
 2. Any file under `/etc` that is not world-readable is treated as a secret and
@@ -84,7 +84,7 @@ be run to pick changes up.
 4. `sync.sh` greps the result for token and private-key signatures and exits
    non-zero on a hit.
 
-Both mechanisms were tested by attack rather than by inspection — adding
+Both mechanisms were tested by attack rather than by inspection, adding
 `/etc/ssh`, `~/.ssh` and `~/.config/gh` to the manifest to confirm they are
 refused, and planting decoy credentials to confirm the scanner catches them.
 
@@ -97,7 +97,7 @@ backup and committing them is duplicated history.
 ## Not tracked, on purpose
 
 `/etc/nftables` and `/etc/sudoers.d` are excluded by decision, not oversight.
-Neither contains a secret, so neither is on the deny-list — but a published
+Neither contains a secret, so neither is on the deny-list, but a published
 firewall ruleset states exactly which ports are open and how NAT is arranged,
 and `sudoers.d` states who escalates to what. That is a free roadmap for an
 attacker in exchange for nothing.
@@ -117,7 +117,7 @@ machine, and go stale against upstream.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Configuration only; the third-party projects it
+MIT, see [LICENSE](LICENSE). Configuration only; the third-party projects it
 configures carry their own licenses.
 
 

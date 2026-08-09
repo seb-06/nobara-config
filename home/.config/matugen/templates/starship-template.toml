@@ -137,10 +137,8 @@ success_symbol = '[  ](bold success)'
 error_symbol = '[  ](bold error)'
 
 # ─────────────────────────────────────────────────────────────
-# matugen-generated palette — these values are replaced on every
-# wallpaper change. Do NOT hand-edit; edit the template instead.
-# Uses Material color roles (matugen v4 syntax). Swap for dank16
-# keywords if you want a more saturated 16-color mapping.
+# matugen-generated palette. Replaced on every wallpaper change,
+# so edit the template rather than the output.
 # ─────────────────────────────────────────────────────────────
 [palettes.matugen]
 accent  = "{{colors.primary.default.hex}}"
