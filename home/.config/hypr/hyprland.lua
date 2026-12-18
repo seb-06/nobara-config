@@ -44,6 +44,7 @@ hl.monitor({
 hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("systemctl --user start hyprland-session.target")
+    hl.exec_cmd("hyprpm reload -n")
 end)
 
 -- ==================
@@ -69,7 +70,7 @@ hl.config({
         border_size = 2,
         layout      = "dwindle",
 
-        allow_tearing = true,
+        allow_tearing = false,
     },
 })
 
@@ -100,7 +101,7 @@ hl.config({
         shadow = {
             enabled      = true,
             range        = 30,
-            render_power = 5,
+            render_power = 4,
             offset       = { 0, 5 },
             color        = "rgba(00000070)",
         },
@@ -202,6 +203,12 @@ hl.window_rule({ name = "float-zoom",    match = { class = [[^(zoom)$]] },    fl
 hl.window_rule({ name = "float-steam",   match = { class = [[^(steam)$]] },   float = true })
 hl.window_rule({ name = "float-spotify", match = { class = [[^(spotify)$]] }, float = true })
 
+hl.window_rule({
+    name       = "fullscreen-masseffect",
+    match      = { class = [[^(steam_app_1328670)$]], title = [[^(Mass Effect( 2| 3)?)$]] },
+    fullscreen = true,
+})
+
 -- Optional, gaming: enable tearing per-game for lowest input latency. Find the
 -- game's class with `hyprctl clients` while it's running, then uncomment:
 -- hl.window_rule({ name = "tear-cs2", match = { class = [[^(cs2)$]] }, immediate = true })
@@ -245,3 +252,42 @@ use("dms.windowrules", function() require("dms.windowrules") end)
 -- DMS's own matugen hook. Loaded last so it wins over matugen.colors above;
 -- both emit the same palette, this is just the one DMS keeps current.
 use("dms.colors", function() require("dms.colors") end)
+
+require("dms-theme-sync")
+
+-- ==================
+-- HYPRGLASS
+-- ==================
+-- Kept last so DMS fragments can't override it.
+if hl.plugin.hyprglass then
+    local hg = hl.plugin.hyprglass
+
+    hg.config({
+        default_theme = "dark",
+        default_preset = "pomme_win",
+        layers = { enabled = true, mask_threshold = 0.15, mask_mode = "contour", preset = "pomme" },
+    })
+
+    hg.preset("pomme_win", {
+        inherits            = "pomme",
+        blur_strength       = 0.6,
+        blur_iterations     = 2,
+        refraction_strength = 3.5,
+        edge_thickness      = 0.05,
+        specular_strength   = 0.9,
+        fresnel_strength    = 0.4,
+        bevel_strength      = 0.8,
+        dark = {
+            brightness = 1.25,
+            saturation = 1.15,
+            vibrancy   = 0.2,
+            tint_color = 0xffffff0a,
+        },
+    })
+
+    hg.preset("pomme_bar", { inherits = "pomme", refraction_strength = 0.0 })
+
+    hg.layer("*")
+    hg.layer("dms:dankisland", { preset = "pomme_bar", mask_mode = "alpha" })
+    hg.layer("dms:plugins:wallpaperCarousel:precache", { exclude = true })
+end
