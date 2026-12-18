@@ -10,7 +10,8 @@
     "selectedDeviceId": "69d7ac8f4d8b4f949d5f44d726196dfa"
   },
   "pkgUpdate": {
-    "enabled": true
+    "enabled": true,
+    "terminalApp": "ghostty"
   },
   "dankGifSearch": {
     "enabled": true
@@ -28,5 +29,21 @@
   "hueManager": {
     "enabled": true,
     "autoSyncAccent": false
+  },
+  "claudeCodeUsage": {
+    "enabled": true
+  },
+  "dmsThemeSync": {
+    "enabled": true,
+    "folderColorBaseThemeDark": "",
+    "folderColorBaseThemeLight": "",
+    "folderColorBaseTheme": ""
+  },
+  "quickCapture": {
+    "enabled": true
+  },
+  "dankscale": {
+    "enabled": true,
+    "lastAccount": "seblammert@icloud.com"
   }
 }

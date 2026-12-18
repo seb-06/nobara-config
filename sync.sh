@@ -60,6 +60,8 @@ EXCLUDES=(
     --exclude '*token*'
     --exclude '*secret*'
     --exclude '*.log'
+    --exclude '*.log.[0-9]*'
+    --exclude '70-snap.*'
     --exclude 'Cache/'
     --exclude 'cache/'
     --exclude '*.socket'
@@ -74,6 +76,7 @@ EXCLUDES=(
     --exclude '.dms-backups/'
     --exclude 'old.*'
     --exclude '*.bak'
+    --exclude '*.bak-*'
     --exclude '*.backup'
     --exclude '*.old'
     --exclude '*.save'
@@ -331,8 +334,8 @@ packages() {
     grep -h -E '^\[|^baseurl=|^metalink=' /etc/yum.repos.d/*.repo 2>/dev/null > "$p/repos.txt"
 
     # DMS plugins are excluded from the tree, so record which are installed.
-    if [ -d "$HOME_ROOT/.config/DankMaterialShell/plugins" ]; then
-        find "$HOME_ROOT/.config/DankMaterialShell/plugins" -maxdepth 1 -mindepth 1 \
+    if [ -d "$HOME_ROOT/.config/dms/plugins" ]; then
+        find "$HOME_ROOT/.config/dms/plugins" -maxdepth 1 -mindepth 1 \
             -printf '%f\n' 2>/dev/null | grep -v '\.meta$' | sort > "$p/dms-plugins.txt"
     fi
 

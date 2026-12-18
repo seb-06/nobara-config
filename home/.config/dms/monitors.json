@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "configurations": [
+    {
+      "id": "profile_1794240878532_x04qzei",
+      "name": "2 displays",
+      "outputs": {
+        "ASUSTek COMPUTER INC VG248 L6LMQS084923": {
+          "mode": "1920x1080@164.917",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {
+            "bitdepth": 10
+          }
+        },
+        "LG Electronics LG ULTRAGEAR+ 601NTGYLN991": {
+          "mode": "2560x1440@239.970",
+          "position": {
+            "x": 1920,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {
+            "bitdepth": 10,
+            "sdrBrightness": 1.5
+          }
+        }
+      }
+    },
+    {
+      "id": "profile_1794240933061_acz8kn5",
+      "name": "1 display",
+      "outputs": {
+        "DP-4": {
+          "mode": "2560x1440@239.970",
+          "position": {
+            "x": 2560,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {
+            "colorManagement": "auto",
+            "sdrBrightness": 1.5,
+            "bitdepth": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "auto_9e117add",
+      "name": "",
+      "outputs": {
+        "HEADLESS-1": {
+          "mode": "1920x1080@60.000",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 2,
+          "transform": "Normal",
+          "vrr": true,
+          "disabled": false,
+          "hyprland": {}
+        }
+      }
+    },
+    {
+      "id": "auto_7cd4494c",
+      "name": "",
+      "outputs": {
+        "DP-2": {
+          "mode": "2560x1440@239.970",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {}
+        },
+        "DP-3": {
+          "mode": "2560x1440@239.970",
+          "position": {
+            "x": 5120,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {
+            "bitdepth": 10,
+            "vrr": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "auto_201b32",
+      "name": "",
+      "outputs": {
+        "DP-3": {
+          "mode": "2560x1440@239.970",
+          "position": {
+            "x": 2560,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": true,
+          "disabled": false,
+          "hyprland": {
+            "bitdepth": 10,
+            "vrr": 2
+          }
+        }
+      }
+    },
+    {
+      "id": "auto_8a6afbc7",
+      "name": "",
+      "outputs": {
+        "ASUSTek COMPUTER INC VG248 L6LMQS084923": {
+          "mode": "1920x1080@164.917",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {
+            "bitdepth": 10
+          }
+        }
+      }
+    },
+    {
+      "id": "auto_7e8921ec",
+      "name": "",
+      "outputs": {
+        "DP-3": {
+          "mode": "1920x1080@164.917",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {
+            "bitdepth": 10,
+            "vrr": 2
+          }
+        },
+        "DP-4": {
+          "mode": "2560x1440@239.970",
+          "position": {
+            "x": 1920,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": false,
+          "disabled": false,
+          "hyprland": {
+            "colorManagement": "auto",
+            "sdrBrightness": 1.5,
+            "bitdepth": 10,
+            "vrr": 2
+          }
+        }
+      }
+    }
+  ]
+}
