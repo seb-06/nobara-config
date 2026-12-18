@@ -47,12 +47,14 @@ return {
 			-- gitsigns re-applies its own highlight defaults on setup/attach,
 			-- so we defer this to run after it wins the race
 			local function clear_gitsigns_bg()
-				vim.api.nvim_set_hl(0, 'GitSignsAdd', { bg = 'none' })
-				vim.api.nvim_set_hl(0, 'GitSignsChange', { bg = 'none' })
-				vim.api.nvim_set_hl(0, 'GitSignsDelete', { bg = 'none' })
-				vim.api.nvim_set_hl(0, 'GitSignsChangedelete', { bg = 'none' })
-				vim.api.nvim_set_hl(0, 'GitSignsTopdelete', { bg = 'none' })
-				vim.api.nvim_set_hl(0, 'GitSignsUntracked', { bg = 'none' })
+				-- strip the background from every sign group (incl. GitSignsStaged*, MiniDiffSign*)
+				for name, hl in pairs(vim.api.nvim_get_hl(0, {})) do
+					if hl.bg and not hl.link and name:match('Sign') and not name:match('Ln$')
+						and not name:match('^BlinkCmpSignature') then
+						hl.bg, hl.default = nil, nil
+						vim.api.nvim_set_hl(0, name, hl)
+					end
+				end
 			end
 			vim.defer_fn(clear_gitsigns_bg, 100)
 

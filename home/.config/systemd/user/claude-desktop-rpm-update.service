@@ -1,0 +1,7 @@
+[Unit]
+Description=Update Claude Desktop from Anthropic's signed repository
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/seb/.local/bin/claude-desktop-rpm update --auto
