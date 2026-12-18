@@ -1,1 +1,1 @@
-root=UUID=3a76d203-7d18-4150-a3b3-6ea0c21c2f9e ro rootflags=subvol=@ rd.driver.blacklist=nouveau rd.driver.blacklist=nova-core quiet rd.luks.uuid=c84376e3-4eef-4610-9927-687af13ddfed splash resume=UUID=475be817-2d5e-42a5-a8b8-794af8f7b117
+root=UUID=3a76d203-7d18-4150-a3b3-6ea0c21c2f9e ro rootflags=subvol=@   quiet rd.luks.uuid=c84376e3-4eef-4610-9927-687af13ddfed splash resume=UUID=475be817-2d5e-42a5-a8b8-794af8f7b117

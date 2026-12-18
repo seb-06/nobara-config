@@ -1,9 +1,15 @@
+activateLinux
+claudeCodeUsage
 dankGifSearch
 dankHyprlandWindows
 dankKDEConnect
 dankPomodoroTimer
+dankscale
+dmsThemeSync
+enderPulse
 hueManager
 pkgUpdate
+quickCapture
 .repos
 wallpaperCarousel
 wallpaperDiscovery
