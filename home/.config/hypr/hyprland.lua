@@ -294,5 +294,7 @@ if hl.plugin.hyprglass then
     hg.layer("*")
     hg.layer("dms:dankisland", { preset = "pomme_bar", mask_mode = "alpha" })
     hg.layer("dms:plugins:wallpaperCarousel:precache", { exclude = true })
+    hg.layer("music-room", { exclude = true })
+    hg.layer("quickshell", { exclude = true })
 end
 require("dms.animations")
