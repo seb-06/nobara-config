@@ -235,6 +235,18 @@ hl.layer_rule({
 })
 
 -- ==================
+-- WORKSPACES PER MONITOR
+-- ==================
+-- Odd workspaces on the left monitor (DP-3), even on the right (DP-4).
+for i = 1, 20 do
+    hl.workspace_rule({
+        workspace = tostring(i),
+        monitor = i % 2 == 1 and "DP-3" or "DP-4",
+        default = i <= 2,
+    })
+end
+
+-- ==================
 -- GENERATED FRAGMENTS
 -- ==================
 -- Written by matugen and DMS. Regenerated on wallpaper change or from DMS
