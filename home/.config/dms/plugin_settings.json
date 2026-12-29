@@ -44,6 +44,12 @@
   },
   "dankscale": {
     "enabled": true,
-    "lastAccount": "seblammert@icloud.com"
+    "lastAccount": ""
+  },
+  "dankCalendarAgenda": {
+    "enabled": false
+  },
+  "dmsClock": {
+    "enabled": true
   }
 }

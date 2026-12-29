@@ -18,6 +18,16 @@ baseurl=https://download.copr.fedorainfracloud.org/results/duxlabs/dux-repo/fedo
 baseurl=https://download.copr.fedorainfracloud.org/results/lizardbyte/stable/fedora-$releasever-$basearch/
 [copr:copr.fedorainfracloud.org:sdegler:hyprland]
 baseurl=https://download.copr.fedorainfracloud.org/results/sdegler/hyprland/fedora-$releasever-$basearch/
+[docker-ce-stable]
+baseurl=https://download.docker.com/linux/fedora/$releasever/$basearch/stable
+[docker-ce-stable-source]
+baseurl=https://download.docker.com/linux/fedora/$releasever/source/stable
+[docker-ce-test]
+baseurl=https://download.docker.com/linux/fedora/$releasever/$basearch/test
+[docker-ce-test-source]
+baseurl=https://download.docker.com/linux/fedora/$releasever/source/test
+[google-chrome]
+baseurl=https://dl.google.com/linux/chrome/rpm/stable/x86_64
 [nobara-kernel-mainline]
 [nobara-pikaos-additional]
 baseurl=https://rpm.pika-os.com/nobara/media/$basearch/

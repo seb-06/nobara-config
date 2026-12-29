@@ -30,3 +30,5 @@ eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
 export PATH=$PATH:/home/seb/.spicetify
 . "$HOME/.cargo/env"
 export PATH="$HOME/.cargo/bin:$PATH"
+
+export SSH_AUTH_SOCK="${SSH_AUTH_SOCK:-$XDG_RUNTIME_DIR/ssh-agent.socket}"

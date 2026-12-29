@@ -19,20 +19,14 @@ hl.config({
 			passes = 2,
 			proportional = true,
 			enabled = true,
-			variant = "heat_shimmer",
-		},
-		wobble = {
-			enabled = true,
-			intensity = 0.2,
-			stiffness = 200,
-			mass = 1.45,
-			mesh = 20,
+			variant = "drops",
 		},
 	},
 })
 
--- Hand-written or migrated hyprland.lua often lacks this; tweened island lifts misplace the drag pointer.
-hl.layer_rule({ match = { namespace = "^dms:dankisland$" }, no_anim = true })
+-- Hand-written or migrated hyprland.lua often lacks these; Hyprland would tween every DMS layer move.
+hl.layer_rule({ match = { namespace = "^(quickshell)$" }, no_anim = true })
+hl.layer_rule({ match = { namespace = "^dms:.*" }, no_anim = true })
 
 hl.layer_rule({
 	match = { namespace = "^dms:.*$" },

@@ -104,7 +104,7 @@
           "disabled": false,
           "hyprland": {
             "bitdepth": 10,
-            "vrr": 2
+            "vrr": -1
           }
         }
       }
@@ -125,7 +125,7 @@
           "disabled": false,
           "hyprland": {
             "bitdepth": 10,
-            "vrr": 2
+            "vrr": -1
           }
         }
       }
@@ -166,7 +166,7 @@
           "disabled": false,
           "hyprland": {
             "bitdepth": 10,
-            "vrr": 2
+            "vrr": -1
           }
         },
         "DP-4": {
@@ -183,8 +183,26 @@
             "colorManagement": "auto",
             "sdrBrightness": 1.5,
             "bitdepth": 10,
-            "vrr": 2
+            "vrr": -1
           }
+        }
+      }
+    },
+    {
+      "id": "auto_5c0596e2",
+      "name": "",
+      "outputs": {
+        "FALLBACK": {
+          "mode": "1920x1080@60.000",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "scale": 1,
+          "transform": "Normal",
+          "vrr": true,
+          "disabled": false,
+          "hyprland": {}
         }
       }
     }

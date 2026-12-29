@@ -10,6 +10,10 @@
       "repo": "https://github.com/titeya/dms-claudecode",
       "commit": "d83dd137ee68480b85c733f5920fa24e6f9904b5"
     },
+    "dankCalendarAgenda": {
+      "repo": "https://github.com/arqueon/dms-dankcalendar",
+      "commit": "287c09577471564400532e8eea4f081afe3d0ea7"
+    },
     "dankGifSearch": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankGifSearch",
@@ -33,6 +37,10 @@
     "dankscale": {
       "repo": "https://github.com/dwright134/dms-dankscale",
       "commit": "fb21277e45a2c77eeb53de48a2008f07ea6892aa"
+    },
+    "dmsClock": {
+      "repo": "https://github.com/AlekseiTovkachev/dms-clock",
+      "commit": "dc193057a91cb79791fdaab2ec8f2caee30afc23"
     },
     "dmsThemeSync": {
       "repo": "https://github.com/arqueon/dms-theme-sync",

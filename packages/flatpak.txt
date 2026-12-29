@@ -7,6 +7,7 @@ io.github.hkdb.Aerion
 io.github.kolunmi.Bazaar
 io.github.nate_xyz.Resonance
 io.gitlab.theevilskeleton.Upscaler
+io.typora.Typora
 it.mijorus.gearlever
 jp.nonbili.meron
 md.obsidian.Obsidian

@@ -240,6 +240,7 @@ composefs-libs
 compsize
 conmon
 console-setup
+containerd.io
 containers-common
 containers-common-extra
 container-selinux
@@ -283,7 +284,6 @@ cyrus-sasl-lib
 cyrus-sasl-md5
 cyrus-sasl-plain
 daala-libs
-danksearch
 dbus
 dbus-broker
 dbus-common
@@ -381,7 +381,6 @@ device-mapper-event
 device-mapper-event-libs
 device-mapper-libs
 device-mapper-persistent-data
-dgop
 dhcp-client
 dhcp-common
 diffstat
@@ -404,6 +403,11 @@ dnf-plugins-core
 dns-root-data
 docbook-dtds
 docbook-style-xsl
+docker-buildx-plugin
+docker-ce
+docker-ce-cli
+docker-ce-rootless-extras
+docker-compose-plugin
 dolphin
 dolphin-libs
 dolphin-plugins
@@ -421,7 +425,14 @@ dracut-squash
 drm-awaiter
 ds-inhibit
 duktape
+dux-calendar
+dux-edit
 dux-files
+dux-gop
+dux-greeter
+dux-icons
+dux-qt-runtime
+dux-search
 dvdauthor
 dwz
 dyninst
@@ -649,6 +660,7 @@ golang
 golang-bin
 golang-src
 google-carlito-fonts
+google-chrome-stable
 google-crc32c
 google-crosextra-caladea-fonts
 google-droid-sans-fonts
@@ -733,6 +745,8 @@ graphite2
 graphite2-devel
 graphviz
 graphviz-libs
+greetd
+greetd-selinux
 grep
 grim
 groff-base
@@ -1296,6 +1310,7 @@ libcddb
 libcdio
 libcdio-paranoia
 libcdr
+libcgroup
 libchromaprint
 libclc
 libclc-spirv
@@ -1969,6 +1984,7 @@ ngtcp2-crypto-gnutls
 ngtcp2-crypto-ossl
 nilfs-utils
 ninja-build
+nmap
 nmap-ncat
 nobara-automount
 nobara-browser-policy
@@ -2076,6 +2092,7 @@ opencv-video
 opencv-videoio
 openexr2-libs
 openexr-libs
+openfortivpn
 opengamepadui
 openh264
 OpenImageIO

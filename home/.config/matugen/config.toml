@@ -17,9 +17,9 @@ output_path = '/home/seb/.config/Vencord/themes/midnight-discord.css'
 input_path = '/home/seb/.config/matugen/templates/starship-template.toml'
 output_path = '/home/seb/.config/starship.toml'
 
-[templates.neovim]
-input_path = '/home/seb/.config/matugen/templates/neovim.lua'
-output_path = '/home/seb/.config/nvim/lua/plugins/dankcolors.lua'
+# [templates.neovim]
+# input_path = '/home/seb/.config/matugen/templates/neovim.lua'
+# output_path = '/home/seb/.config/nvim/lua/plugins/dankcolors.lua'
 
 [templates.firefox-website-colors]
 input_path = '/home/seb/.config/matugen/templates/firefox-colors.css'
@@ -28,12 +28,20 @@ output_path = '/home/seb/.config/zen/qum0rdaj.Default (release)/chrome/colors.cs
 [templates.spotify]
 input_path = '/home/seb/.config/matugen/templates/spicetify.ini'
 output_path = '~/.config/spicetify/Themes/Sleek/color.ini'
-post_hook = 'pgrep -x spotify >/dev/null && timeout 15 spicetify watch -s 2>&1 | sed "/Reloaded Spotify/q"; true'
+post_hook = 'timeout 15 /home/seb/.spicetify/spicetify -n refresh > /home/seb/.cache/matugen-spicetify.log 2>&1 || true'
 
 [templates.hyprland]
 input_path = '/home/seb/.config/matugen/templates/hyprland-colors.lua'
 output_path = '/home/seb/.config/hypr/matugen/colors.lua'
 post_hook = 'hyprctl reload || true'
+
+[templates.typora]
+input_path = '/home/seb/.config/matugen/templates/typora.css'
+output_path = '/home/seb/.var/app/io.typora.Typora/config/Typora/themes/matugen.css'
+
+[templates.aerion]
+input_path = '/home/seb/.config/matugen/templates/aerion.css'
+output_path = '/home/seb/.var/app/io.github.hkdb.Aerion/config/aerion/themes/matugen.css'
 
 # [templates.steam]
 # input_path = '/home/seb/.config/matugen/templates/steam.css'

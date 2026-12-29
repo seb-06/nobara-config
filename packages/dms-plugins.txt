@@ -1,10 +1,12 @@
 activateLinux
 claudeCodeUsage
+dankCalendarAgenda
 dankGifSearch
 dankHyprlandWindows
 dankKDEConnect
 dankPomodoroTimer
 dankscale
+dmsClock
 dmsThemeSync
 enderPulse
 hueManager

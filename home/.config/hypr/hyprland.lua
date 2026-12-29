@@ -42,9 +42,11 @@ hl.monitor({
 -- STARTUP APPS
 -- ==================
 hl.on("hyprland.start", function()
+    hl.exec_cmd("/usr/libexec/pam_kwallet_init")
     hl.exec_cmd("dbus-update-activation-environment --systemd --all")
     hl.exec_cmd("systemctl --user start hyprland-session.target")
     hl.exec_cmd("hyprpm reload -n")
+    hl.exec_cmd("for i in $(seq 50); do busctl --user status org.kde.secretservicecompat >/dev/null 2>&1 && break; sleep 0.1; done; SSH_AUTH_SOCK=$XDG_RUNTIME_DIR/ssh-agent.socket SSH_ASKPASS=/usr/bin/ksshaskpass SSH_ASKPASS_REQUIRE=force ssh-add ~/.ssh/github_signing ~/.ssh/github_auth ~/.ssh/gitlab_uni_sign")
 end)
 
 -- ==================
@@ -144,6 +146,7 @@ hl.config({
     misc = {
         disable_hyprland_logo    = true,
         disable_splash_rendering = true,
+        vrr = 3,
     },
 })
 
@@ -202,6 +205,7 @@ hl.window_rule({
 hl.window_rule({ name = "float-zoom",    match = { class = [[^(zoom)$]] },    float = true })
 hl.window_rule({ name = "float-steam",   match = { class = [[^(steam)$]] },   float = true })
 hl.window_rule({ name = "float-spotify", match = { class = [[^(spotify)$]] }, float = true })
+hl.window_rule({ name = "content-game",  match = { class = [[^(?i:steam_app_.*|gamescope|.*\.exe|oxenfree.*|people playground.*)$]] }, content = "game" })
 
 hl.window_rule({
     name       = "fullscreen-masseffect",
@@ -291,3 +295,4 @@ if hl.plugin.hyprglass then
     hg.layer("dms:dankisland", { preset = "pomme_bar", mask_mode = "alpha" })
     hg.layer("dms:plugins:wallpaperCarousel:precache", { exclude = true })
 end
+require("dms.animations")
